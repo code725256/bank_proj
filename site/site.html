@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RBT — Банк, платежи, переводы</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fc;
+            color: #1a1f36;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Шапка */
+        .header {
+            background-color: #ffffff;
+            padding: 16px 0;
+            border-bottom: 1px solid #e6eaf0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0057b3;
+            letter-spacing: -0.5px;
+        }
+        .logo span {
+            color: #1a1f36;
+            font-weight: 300;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #1a1f36;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover {
+            color: #0057b3;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn-primary {
+            background-color: #0057b3;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        .btn-primary:hover {
+            background-color: #003d82;
+            transform: translateY(-1px);
+        }
+
+        .btn-telegram {
+            background-color: #229ED9;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-telegram:hover {
+            background-color: #1a8bbf;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: #ffffff;
+            color: #0057b3;
+            border: 1.5px solid #0057b3;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        .btn-secondary:hover {
+            background-color: #eef4ff;
+            transform: translateY(-1px);
+        }
+
+        /* Главный блок */
+        .hero {
+            padding: 60px 0 40px;
+            background: linear-gradient(145deg, #f0f4fe, #ffffff);
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            color: #1a1f36;
+        }
+        .hero h1 .highlight {
+            color: #0057b3;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: #4a536b;
+            margin-bottom: 28px;
+            max-width: 90%;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .hero-image {
+            background-color: #d9e3f5;
+            border-radius: 24px;
+            padding: 30px;
+            text-align: center;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #1a2b4a;
+            font-size: 20px;
+            font-weight: 500;
+            border: 1px solid #cbd6e9;
+        }
+        .hero-image .mock-phone {
+            background: #1a1f36;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 40px;
+            font-size: 18px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        /* Услуги */
+        .services {
+            padding: 50px 0 60px;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: #1a1f36;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 28px 22px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.02);
+            border: 1px solid #eaedf4;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(0, 87, 179, 0.06);
+            border-color: #b3c9e8;
+        }
+
+        .card-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+            display: inline-block;
+            background: #e9effa;
+            padding: 10px 14px;
+            border-radius: 14px;
+        }
+
+        .card h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            color: #4a536b;
+            font-size: 15px;
+            margin-bottom: 16px;
+        }
+
+        .card-link {
+            color: #0057b3;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .card-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Секция с приложением */
+        .app-section {
+            background: #ffffff;
+            padding: 40px 0;
+            border-top: 1px solid #eaedf4;
+            border-bottom: 1px solid #eaedf4;
+        }
+
+        .app-flex {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        .app-text h2 {
+            font-size: 28px;
+            font-weight: 600;
+        }
+        .app-text p {
+            color: #4a536b;
+            font-size: 16px;
+            margin: 8px 0 16px;
+        }
+
+        .qr-placeholder {
+            background: #1a2b4a;
+            color: white;
+            padding: 18px 34px;
+            border-radius: 16px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            display: inline-block;
+        }
+
+        /* Секция поддержки */
+        .support-section {
+            padding: 50px 0;
+            background: linear-gradient(135deg, #eef4ff, #f5f7fc);
+        }
+
+        .support-box {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 87, 179, 0.06);
+            border: 1px solid #eaedf4;
+        }
+
+        .support-box h2 {
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .support-box p {
+            color: #4a536b;
+            font-size: 16px;
+            margin-bottom: 24px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .support-actions {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* Футер */
+        .footer {
+            background: #f8faff;
+            padding: 30px 0;
+            border-top: 1px solid #eaedf4;
+            font-size: 14px;
+            color: #4a536b;
+        }
+
+        .footer .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .footer-links a {
+            text-decoration: none;
+            color: #1a1f36;
+            margin-left: 28px;
+            transition: color 0.2s;
+        }
+        .footer-links a:hover {
+            color: #0057b3;
+        }
+
+        /* ================= ПЛАВАЮЩАЯ TELEGRAM-КНОПКА ================= */
+        .tg-float {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            background: linear-gradient(135deg, #229ED9, #1a8bbf);
+            color: #fff;
+            padding: 14px 22px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 15px;
+            box-shadow: 0 10px 30px rgba(34, 158, 217, 0.45);
+            transition: all 0.25s ease;
+            animation: tgPulse 2.5s infinite;
+        }
+        .tg-float:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 14px 36px rgba(34, 158, 217, 0.6);
+            animation-play-state: paused;
+        }
+        .tg-float .tg-icon {
+            font-size: 22px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.2);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+        }
+        .tg-float .tg-text {
+            display: inline-block;
+        }
+
+        /* Пульсация */
+        @keyframes tgPulse {
+            0%   { box-shadow: 0 10px 30px rgba(34, 158, 217, 0.45), 0 0 0 0 rgba(34, 158, 217, 0.5); }
+            70%  { box-shadow: 0 10px 30px rgba(34, 158, 217, 0.45), 0 0 0 18px rgba(34, 158, 217, 0); }
+            100% { box-shadow: 0 10px 30px rgba(34, 158, 217, 0.45), 0 0 0 0 rgba(34, 158, 217, 0); }
+        }
+
+        /* На мобильных — только иконка */
+        @media (max-width: 600px) {
+            .tg-float {
+                bottom: 18px;
+                right: 18px;
+                padding: 14px;
+                border-radius: 50%;
+            }
+            .tg-float .tg-text {
+                display: none;
+            }
+        }
+        /* ============================================================= */
+
+        /* Адаптивность */
+        @media (max-width: 900px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+            }
+            .card-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .hero h1 {
+                font-size: 32px;
+            }
+            .hero p {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+            .nav-links {
+                display: none;
+            }
+            .header .container {
+                justify-content: center;
+            }
+            .app-flex {
+                flex-direction: column;
+                text-align: center;
+            }
+            .footer .container {
+                flex-direction: column;
+                text-align: center;
+            }
+            .footer-links a {
+                margin: 0 12px;
+            }
+            .support-box {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Шапка -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">RBT <span>| Банк</span></div>
+            <div class="nav-links">
+                <a href="#services">Мой банк</a>
+                <a href="#services">Переводы</a>
+                <a href="#services">Платежи</a>
+                <a href="#support">Поддержка</a>
+            </div>
+            <div class="header-actions">
+                <a href="https://t.me/RBT_Bank_bot" target="_blank" rel="noopener" class="btn-telegram">
+                    ✈️ Telegram
+                </a>
+                <a href="https://t.me/RBT_Bank_bot?start=website" target="_blank" rel="noopener" class="btn-primary">
+                    Войти
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Главный блок -->
+    <section class="hero">
+        <div class="container hero-grid">
+            <div>
+                <h1>Ваш финансовый <span class="highlight">центр</span> в одном приложении</h1>
+                <p>Платежи, переводы, кредиты и управление счетом — всё просто и безопасно с RBT.</p>
+                <div class="hero-actions">
+                    <a href="https://t.me/RBT_Bank_bot?start=open_account" target="_blank" rel="noopener" class="btn-primary">Открыть счёт</a>
+                    <a href="#app" class="btn-secondary">Скачать приложение</a>
+                </div>
+                <div style="margin-top: 24px; font-size: 14px; color: #4a536b; display: flex; gap: 24px; flex-wrap: wrap;">
+                    <span>✅ 1 млн+ клиентов</span>
+                    <span>✅ 24/7 поддержка</span>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div>📱 Мобильный банк</div>
+                <div class="mock-phone">RBT</div>
+                <div style="margin-top: 12px; font-size: 14px; color: #1a2b4a;">Управляйте финансами легко</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Услуги -->
+    <section class="services" id="services">
+        <div class="container">
+            <h2 class="section-title">Главные возможности</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-icon">💳</div>
+                    <h3>Мой банк</h3>
+                    <p>Баланс, история операций, кредиты и вклады — всё в одном месте.</p>
+                    <a href="https://t.me/RBT_Bank_bot?start=my_bank" target="_blank" rel="noopener" class="card-link">Открыть →</a>
+                </div>
+                <div class="card">
+                    <div class="card-icon">↗️</div>
+                    <h3>Переводы</h3>
+                    <p>Мгновенные переводы по номеру телефона или карте внутри Казахстана.</p>
+                    <a href="https://t.me/RBT_Bank_bot?start=transfer" target="_blank" rel="noopener" class="card-link">Перевести →</a>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📊</div>
+                    <h3>Платежи и бонусы</h3>
+                    <p>Оплата коммунальных услуг, штрафов и накопление бонусов RBT.</p>
+                    <a href="https://t.me/RBT_Bank_bot?start=payments" target="_blank" rel="noopener" class="card-link">Оплатить →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Секция с приложением -->
+    <section class="app-section" id="app">
+        <div class="container app-flex">
+            <div class="app-text">
+                <h2>Всё в приложении RBT</h2>
+                <p>Скачайте приложение и получите 500 бонусов на счёт.</p>
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                    <a href="https://t.me/RBT_Bank_bot?start=app_store" target="_blank" rel="noopener" class="btn-primary">App Store</a>
+                    <a href="https://t.me/RBT_Bank_bot?start=google_play" target="_blank" rel="noopener" class="btn-secondary">Google Play</a>
+                </div>
+            </div>
+            <div>
+                <div class="qr-placeholder">📲 QR-код (упрощенно)</div>
+                <p style="font-size: 13px; color: #4a536b; margin-top: 8px;">Наведите камеру для перехода</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Секция поддержки -->
+    <section class="support-section" id="support">
+        <div class="container">
+            <div class="support-box">
+                <h2>🛟 Техподдержка RBT</h2>
+                <p>Возникли вопросы? Наша команда на связи 24/7. Напишите нам в Telegram — ответим в течение пары минут.</p>
+                <div class="support-actions">
+                    <a href="https://t.me/RBT_Bank_bot" target="_blank" rel="noopener" class="btn-telegram">
+                        ✈️ Написать в Telegram
+                    </a>
+                    <a href="mailto:support@rbt.kz" class="btn-secondary">
+                        ✉️ support@rbt.kz
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Футер -->
+    <footer class="footer">
+        <div class="container">
+            <div>© 2026 RBT Банк. Все права защищены.</div>
+            <div class="footer-links">
+                <a href="https://t.me/RBT_Bank_bot" target="_blank" rel="noopener">О банке</a>
+                <a href="https://t.me/RBT_Bank_bot" target="_blank" rel="noopener">Контакты</a>
+                <a href="#">Политика</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ============ ПЛАВАЮЩАЯ TELEGRAM-КНОПКА ============ -->
+    <a href="https://t.me/RBT_Bank_bot" target="_blank" rel="noopener" class="tg-float" aria-label="Написать в Telegram">
+        <span class="tg-icon">✈️</span>
+        <span class="tg-text">Написать в Telegram</span>
+    </a>
+    <!-- =================================================== -->
+
+</body>
+</html>
