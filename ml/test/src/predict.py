@@ -1,5 +1,6 @@
 """Inspect one or several labeled transactions using the saved pipeline."""
 import argparse
+from pathlib import Path
 
 import joblib
 
@@ -21,6 +22,7 @@ def main():
     mode.add_argument("--random", action="store_true", help="Sample without replacement")
     mode.add_argument("--index", type=int, help="Zero-based CSV row index")
     parser.add_argument("--count", type=int, default=None, help="Number of random rows (default: 1)")
+    parser.add_argument("--source", help="Optional path to existing creditcard.csv")
     args = parser.parse_args()
     if args.count is not None and not args.random:
         parser.error("--count is only valid with --random")
@@ -29,7 +31,7 @@ def main():
         parser.error("--count must be positive")
     if not MODEL_PATH.is_file():
         raise ValueError("Model not found.\nRun first: python src/train.py")
-    data = load_data()
+    data = load_data(Path(args.source)) if args.source else load_data()
     if args.random:
         if count > len(data):
             raise ValueError(f"--count cannot exceed dataset size ({len(data)}).")
