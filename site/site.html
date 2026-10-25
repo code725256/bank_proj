@@ -1,0 +1,3659 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RBT — Банк и переводы</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f5f7fc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f8faff;
+            --text: #1a1f36;
+            --text-secondary: #4a536b;
+            --border: #eaedf4;
+            --border-light: #e6eaf0;
+            --accent: #0a2a6b;
+            --accent-hover: #061d4d;
+            --accent-blue: #1a4fb8;
+            --accent-light: #eef2fb;
+            --accent-bg: #e9effa;
+            --gold: #c9a24b;
+            --card-shadow: 0 8px 20px rgba(0, 0, 0, 0.02);
+            --card-shadow-hover: 0 12px 28px rgba(10, 42, 107, 0.08);
+            --hero-bg: linear-gradient(145deg, #eef2fb, #ffffff);
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+        }
+
+        body.dark {
+            --bg: #0f1420;
+            --bg-secondary: #1a2030;
+            --bg-tertiary: #151a28;
+            --text: #e8eaf0;
+            --text-secondary: #9aa3b8;
+            --border: #2a3244;
+            --border-light: #252c3d;
+            --accent: #4a9eff;
+            --accent-hover: #6fb0ff;
+            --accent-blue: #4a9eff;
+            --accent-light: #1a2540;
+            --accent-bg: #1a2540;
+            --gold: #e0b95e;
+            --card-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            --card-shadow-hover: 0 12px 28px rgba(74, 158, 255, 0.15);
+            --hero-bg: linear-gradient(145deg, #151a28, #0f1420);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ================== АНИМАЦИИ ================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ================== ШАПКА ================== */
+        .header {
+            background-color: var(--bg-secondary);
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-light);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header .container {
+            max-width: 1420px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            gap: 8px;
+        }
+
+        .logo img {
+            height: 55px;
+            width: auto;
+            object-fit: contain;
+            transition: transform 0.2s;
+        }
+        .logo:hover img {
+            transform: scale(1.03);
+        }
+
+        body.dark .logo img {
+            filter: brightness(0) invert(1) drop-shadow(0 0 10px rgba(74, 158, 255, 0.25));
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 18px;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text);
+            transition: color 0.2s;
+            cursor: pointer;
+            padding-bottom: 4px;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-links a:hover {
+            color: var(--accent-blue);
+        }
+        .nav-links a.active {
+            color: var(--accent-blue);
+            border-bottom-color: var(--accent-blue);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .auth-user-badge {
+            display: none;
+            max-width: 150px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .auth-user-badge.show { display: inline-block; }
+
+        /* ================== ПОИСК ================== */
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .search-box input {
+            width: 180px;
+            padding: 9px 36px 9px 14px;
+            border-radius: 40px;
+            border: 1.5px solid var(--border);
+            background: var(--bg-tertiary);
+            color: var(--text);
+            font-size: 14px;
+            font-family: inherit;
+            transition: width 0.3s, border-color 0.2s;
+        }
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            width: 240px;
+            background: var(--bg-secondary);
+        }
+        .search-box .search-icon {
+            position: absolute;
+            right: 12px;
+            pointer-events: none;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            margin-top: 8px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+            z-index: 200;
+        }
+        .search-results.show {
+            display: block;
+        }
+        .search-results a {
+            display: block;
+            padding: 12px 16px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 14px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .search-results a:last-child {
+            border-bottom: none;
+        }
+        .search-results a:hover {
+            background: var(--accent-light);
+        }
+        .search-results .no-results {
+            padding: 16px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* ================== ЯЗЫКИ ================== */
+        .lang-switch {
+            display: flex;
+            background: var(--bg-tertiary);
+            border-radius: 40px;
+            padding: 3px;
+            border: 1.5px solid var(--border);
+        }
+        .lang-switch button {
+            background: transparent;
+            border: none;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 40px;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .lang-switch button.active {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        /* ================== ТЕМА ================== */
+        .theme-toggle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            border: 1.5px solid var(--border);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            transition: all 0.2s;
+        }
+        .theme-toggle:hover {
+            background: var(--accent-light);
+            border-color: var(--accent-blue);
+        }
+
+        /* ================== КНОПКИ ================== */
+        .btn-primary {
+            background-color: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            font-family: inherit;
+        }
+        .btn-primary:hover {
+            background-color: var(--accent);
+            transform: translateY(-1px);
+        }
+        .btn-primary:disabled {
+            cursor: not-allowed !important;
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-secondary);
+            color: var(--accent-blue);
+            border: 1.5px solid var(--accent-blue);
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            font-family: inherit;
+        }
+        .btn-secondary:hover {
+            background-color: var(--accent-light);
+            transform: translateY(-1px);
+        }
+
+        .btn-back {
+            background: transparent;
+            color: var(--accent-blue);
+            border: none;
+            padding: 8px 0;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 24px;
+            transition: color 0.2s;
+            font-family: inherit;
+        }
+        .btn-back:hover {
+            color: var(--accent);
+        }
+
+        /* ================== СТРАНИЦЫ ================== */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ================== ГЛАВНАЯ ================== */
+        .hero {
+            padding: 60px 0 40px;
+            background: var(--hero-bg);
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+        .hero h1 .highlight {
+            color: var(--accent-blue);
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 28px;
+            max-width: 90%;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .hero-image {
+            background-color: var(--accent-light);
+            border-radius: 24px;
+            padding: 30px;
+            text-align: center;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--text);
+            font-size: 20px;
+            font-weight: 500;
+            border: 1px solid var(--border);
+        }
+        .hero-image .mock-phone {
+            background: var(--accent);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 40px;
+            font-size: 18px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .services {
+            padding: 50px 0 60px;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: var(--text);
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            padding: 28px 22px;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+            transition: transform 0.15s, box-shadow 0.15s;
+            cursor: pointer;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--card-shadow-hover);
+            border-color: var(--accent-blue);
+        }
+
+        .card-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+            display: inline-block;
+            background: var(--accent-bg);
+            padding: 10px 14px;
+            border-radius: 14px;
+        }
+
+        .card h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            font-size: 15px;
+            margin-bottom: 16px;
+        }
+
+        .card-link {
+            color: var(--accent-blue);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .app-section {
+            background: var(--bg-secondary);
+            padding: 40px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .app-flex {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        .app-text h2 {
+            font-size: 28px;
+            font-weight: 600;
+        }
+        .app-text p {
+            color: var(--text-secondary);
+            font-size: 16px;
+            margin: 8px 0 16px;
+        }
+
+        .qr-placeholder {
+            background: var(--accent);
+            color: white;
+            padding: 18px 34px;
+            border-radius: 16px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            display: inline-block;
+        }
+
+        /* ================== ВНУТРЕННИЕ СТРАНИЦЫ ================== */
+        .inner-page {
+            padding: 50px 0 70px;
+            min-height: 70vh;
+        }
+
+        .page-title {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+
+        .page-subtitle {
+            font-size: 17px;
+            color: var(--text-secondary);
+            margin-bottom: 36px;
+            max-width: 700px;
+        }
+
+        .page-content {
+            display: grid;
+            gap: 24px;
+        }
+
+        .info-block {
+            background: var(--bg-secondary);
+            padding: 28px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            box-shadow: var(--card-shadow);
+        }
+
+        .info-block h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: var(--text);
+        }
+
+        .info-block p {
+            color: var(--text-secondary);
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .info-block ul {
+            list-style: none;
+            padding: 0;
+        }
+        .info-block ul li {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 15px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .info-block ul li:last-child {
+            border-bottom: none;
+        }
+        .info-block ul li strong {
+            color: var(--text);
+        }
+
+        .two-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 24px;
+        }
+
+        /* ================== HERO: КАРТА RBT ================== */
+        .hero-visual {
+            position: relative;
+            min-height: 340px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .hero-visual::before {
+            content: "";
+            position: absolute;
+            width: min(360px, 90vw);
+            height: min(360px, 90vw);
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(26, 79, 184, 0.18), rgba(26, 79, 184, 0) 70%);
+        }
+        .hero-card {
+            position: relative;
+            width: 100%;
+            max-width: 380px;
+            aspect-ratio: 1.586;
+            padding: 26px 28px;
+            border-radius: 22px;
+            color: #ffffff;
+            background:
+                radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 45%),
+                linear-gradient(135deg, #0a2a6b 0%, #123c94 55%, #1a4fb8 100%);
+            box-shadow: 0 30px 60px rgba(10, 42, 107, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transform: rotate(-4deg);
+            transition: transform 0.4s ease;
+            overflow: hidden;
+        }
+        .hero-visual:hover .hero-card { transform: rotate(-1deg) translateY(-4px); }
+        .hero-card::after {
+            content: "";
+            position: absolute;
+            right: -60px;
+            bottom: -80px;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            border: 28px solid rgba(201, 162, 75, 0.22);
+        }
+        .hero-card-top { display: flex; align-items: center; justify-content: space-between; }
+        .hero-card-top img { height: 40px; width: auto; filter: brightness(0) invert(1); }
+        .hero-card-top span { font-size: 12px; font-weight: 700; letter-spacing: 2px; opacity: 0.8; }
+        .hero-card-chip {
+            width: 46px;
+            height: 34px;
+            border-radius: 7px;
+            background: linear-gradient(135deg, #e6c878, #c9a24b 55%, #a8832f);
+            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+        }
+        .hero-card-number { font-size: 21px; font-weight: 600; letter-spacing: 3px; font-variant-numeric: tabular-nums; }
+        .hero-card-bottom { display: flex; justify-content: space-between; font-size: 12px; letter-spacing: 1.5px; opacity: 0.85; text-transform: uppercase; }
+        .hero-float {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border-radius: 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            box-shadow: 0 14px 34px rgba(10, 42, 107, 0.12);
+            color: var(--text);
+            font-size: 13px;
+            line-height: 1.35;
+            z-index: 1;
+        }
+        .hero-float strong { display: block; font-size: 14px; }
+        .hero-float small { color: var(--text-secondary); }
+        .hero-float-icon {
+            flex: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+        }
+        .hero-float-security { left: 0; top: 18px; }
+        .hero-float-security .hero-float-icon { background: rgba(22, 163, 74, 0.12); color: var(--success); }
+        .hero-float-transfer { right: 0; bottom: 14px; }
+        .hero-float-transfer .hero-float-icon { background: var(--accent-bg); color: var(--accent-blue); }
+        @media (max-width: 900px) {
+            .hero-visual { min-height: 280px; margin-top: 12px; }
+            .hero-float-security { left: 4px; top: 0; }
+            .hero-float-transfer { right: 4px; bottom: 0; }
+        }
+        @media (max-width: 600px) {
+            .hero-float { display: none; }
+            .hero-card { transform: none; }
+        }
+
+        /* Balance on «Мой банк» matches the transfer page's balance bar. */
+        .info-block.balance-hero {
+            position: relative;
+            overflow: hidden;
+            border: none;
+            color: #ffffff;
+            background:
+                radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 45%),
+                linear-gradient(135deg, #0a2a6b 0%, #123c94 55%, #1a4fb8 100%);
+            box-shadow: 0 16px 36px rgba(26, 79, 184, 0.22);
+            display: flex;
+            flex-direction: column;
+        }
+        .info-block.balance-hero::after {
+            content: "";
+            position: absolute;
+            right: -50px;
+            bottom: -70px;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 26px solid rgba(201, 162, 75, 0.2);
+        }
+        .info-block.balance-hero h3 { color: rgba(255, 255, 255, 0.82); font-size: 15px; font-weight: 600; letter-spacing: 0.4px; }
+        .info-block.balance-hero .my-balance-display { color: #ffffff; font-size: 40px; letter-spacing: -0.5px; margin: 6px 0 auto; }
+        .info-block.balance-hero #account-caption { color: rgba(255, 255, 255, 0.85); margin-top: 18px; }
+        .info-block.balance-hero .balance-shield {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            align-self: flex-start;
+            margin-top: 14px;
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        /* ================== БАЛАНС ================== */
+        .balance-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, var(--accent), var(--accent-blue));
+            color: white;
+            padding: 22px 28px;
+            border-radius: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 30px rgba(26, 79, 184, 0.2);
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .balance-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .balance-label {
+            font-size: 13px;
+            opacity: 0.85;
+            letter-spacing: 0.3px;
+        }
+        .balance-amount {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        .balance-refresh {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        .balance-refresh:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        .balance-refresh.spin {
+            transform: rotate(360deg);
+        }
+
+        .balance-hint {
+            margin-top: 8px;
+            font-size: 13px;
+            min-height: 18px;
+            color: var(--text-secondary);
+        }
+        .balance-hint.warn {
+            color: var(--danger);
+            font-weight: 600;
+        }
+        .balance-hint.ok {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .quick-amounts {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .quick-amounts button {
+            background: var(--accent-light);
+            color: var(--accent-blue);
+            border: 1.5px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.15s;
+        }
+        .quick-amounts button:hover {
+            background: var(--accent-blue);
+            color: white;
+            border-color: var(--accent-blue);
+            transform: translateY(-1px);
+        }
+
+        /* ================== ПОЛЕ ТЕЛЕФОНА ================== */
+        #transfer-phone {
+            font-family: 'Inter', monospace;
+            letter-spacing: 0.5px;
+        }
+        #transfer-phone.invalid {
+            border-color: var(--danger);
+            background: rgba(220, 38, 38, 0.05);
+        }
+        #transfer-phone.valid {
+            border-color: var(--success);
+        }
+
+        /* ================== FAQ ================== */
+        .faq-item {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            margin-bottom: 12px;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+        .faq-item:hover {
+            border-color: var(--accent-blue);
+        }
+        .faq-question {
+            padding: 20px 24px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text);
+            user-select: none;
+        }
+        .faq-question::after {
+            content: '+';
+            font-size: 24px;
+            color: var(--accent-blue);
+            transition: transform 0.3s;
+        }
+        .faq-item.open .faq-question::after {
+            transform: rotate(45deg);
+        }
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            padding: 0 24px;
+            color: var(--text-secondary);
+            font-size: 15px;
+        }
+        .faq-item.open .faq-answer {
+            max-height: 300px;
+            padding-bottom: 20px;
+        }
+
+        /* ================== ФОРМЫ ================== */
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--text);
+        }
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+            background: var(--bg-tertiary);
+            color: var(--text);
+        }
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            background: var(--bg-secondary);
+        }
+
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-bottom: 22px;
+            padding: 5px;
+            border-radius: 14px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+        }
+        .auth-tabs button {
+            padding: 10px 14px;
+            border: 0;
+            border-radius: 10px;
+            color: var(--text-secondary);
+            background: transparent;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .auth-tabs button.active {
+            color: white;
+            background: var(--accent-blue);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.18);
+        }
+        .auth-form[hidden] { display: none; }
+        .demo-credentials {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 0 0 18px;
+            padding: 12px 14px;
+            border: 1px dashed var(--accent-blue);
+            border-radius: 12px;
+            color: var(--text-secondary);
+            background: var(--accent-light);
+            font-size: 13px;
+        }
+        .demo-credentials strong { color: var(--text); }
+        .demo-credentials button {
+            border: 0;
+            padding: 4px 0;
+            color: var(--accent-blue);
+            background: transparent;
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .readonly-limit-note {
+            margin-top: 16px !important;
+            padding: 11px 13px;
+            border-radius: 12px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            font-size: 13px !important;
+        }
+
+        /* ================== ОТДЕЛЕНИЯ ================== */
+        .offices-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        .office-card {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 22px;
+            border: 1px solid var(--border);
+            transition: border-color 0.2s;
+        }
+        .office-card:hover {
+            border-color: var(--accent-blue);
+        }
+        .office-city {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .office-card p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+        .office-card .office-status {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #dcfce7;
+            color: #15803d;
+        }
+        body.dark .office-card .office-status {
+            background: rgba(22, 163, 74, 0.2);
+            color: #4ade80;
+        }
+
+        /* ================== API / АНТИФРОД ================== */
+        .inline-message {
+            display: none;
+            margin-top: 12px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        .inline-message.show { display: block; }
+        .inline-message.loading { color: var(--accent-blue); }
+        .inline-message.success {
+            color: var(--success);
+            background: rgba(22, 163, 74, 0.08);
+            border-color: rgba(22, 163, 74, 0.25);
+        }
+        .inline-message.warning {
+            color: var(--warning);
+            background: rgba(217, 119, 6, 0.08);
+            border-color: rgba(217, 119, 6, 0.25);
+        }
+        .inline-message.error {
+            color: var(--danger);
+            background: rgba(220, 38, 38, 0.07);
+            border-color: rgba(220, 38, 38, 0.22);
+        }
+
+        .limit-grid {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+            align-items: end;
+            margin-top: 18px;
+        }
+        .limit-grid .form-group { margin-bottom: 0; }
+        .limit-progress {
+            height: 8px;
+            margin: 14px 0 8px;
+            overflow: hidden;
+            border-radius: 10px;
+            background: var(--border);
+        }
+        .limit-progress span {
+            display: block;
+            width: 0;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, var(--accent-blue), var(--gold));
+            transition: width 0.3s ease;
+        }
+        .limit-details {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .transaction-main {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+        .transaction-meta {
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 400;
+        }
+        .transaction-side {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+            white-space: nowrap;
+        }
+        .status-badge,
+        .risk-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: fit-content;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+        .status-completed,
+        .risk-low {
+            color: var(--success);
+            background: rgba(22, 163, 74, 0.12);
+        }
+        .status-review,
+        .risk-medium {
+            color: var(--warning);
+            background: rgba(217, 119, 6, 0.12);
+        }
+        .status-blocked,
+        .risk-high {
+            color: var(--danger);
+            background: rgba(220, 38, 38, 0.11);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .check-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .check-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 46px;
+            padding: 11px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-tertiary);
+            color: var(--text);
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .check-control input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent-blue);
+        }
+
+        .risk-panel {
+            min-height: 280px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: var(--card-shadow);
+        }
+        .risk-panel.empty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+        .risk-panel.empty .risk-content { display: none; }
+        .risk-panel:not(.empty) .risk-placeholder { display: none; }
+        .risk-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            padding-bottom: 20px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+        .risk-score {
+            font-size: 42px;
+            line-height: 1;
+            font-weight: 700;
+            color: var(--accent-blue);
+        }
+        .risk-score-label {
+            margin-top: 6px;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+        .risk-decision {
+            margin-top: 8px;
+            color: var(--text);
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .factor-list {
+            display: grid;
+            gap: 12px;
+            margin-top: 14px;
+        }
+        .factor-item {
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-tertiary);
+        }
+        .factor-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .factor-impact { color: var(--accent-blue); }
+        .factor-item p {
+            margin-top: 5px;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        .batch-toolbar {
+            display: flex;
+            align-items: end;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .batch-toolbar .form-group {
+            flex: 1;
+            min-width: 240px;
+            margin-bottom: 0;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+        .summary-card {
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--bg-tertiary);
+        }
+        .summary-card span {
+            display: block;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+        .summary-card strong {
+            display: block;
+            margin-top: 4px;
+            color: var(--text);
+            font-size: 22px;
+        }
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+        }
+        .data-table {
+            width: 100%;
+            min-width: 760px;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .data-table th,
+        .data-table td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            vertical-align: top;
+        }
+        .data-table th {
+            background: var(--bg-tertiary);
+            color: var(--text);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.35px;
+        }
+        .data-table tr:last-child td { border-bottom: none; }
+        .data-table tbody tr:hover { background: var(--accent-light); }
+        .table-empty {
+            padding: 24px;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        /* ================== ОБОРОТ ДЕНЕГ ================== */
+        .turnover-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+        .public-account {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            padding: 13px 16px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--bg-tertiary);
+        }
+        .public-account-icon {
+            display: grid;
+            place-items: center;
+            flex: 0 0 38px;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: var(--accent-light);
+            color: var(--accent-blue);
+            font-size: 18px;
+        }
+        .public-account span {
+            display: block;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+        .public-account strong {
+            display: block;
+            overflow: hidden;
+            max-width: 460px;
+            color: var(--text);
+            font: 700 14px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .period-switch {
+            display: flex;
+            gap: 5px;
+            padding: 4px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-tertiary);
+        }
+        .period-switch button {
+            min-width: 48px;
+            padding: 8px 12px;
+            border: 0;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--text-secondary);
+            font: 600 13px/1 'Inter', sans-serif;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+        }
+        .period-switch button:hover { color: var(--accent-blue); }
+        .period-switch button.active {
+            background: var(--bg-secondary);
+            color: var(--accent-blue);
+            box-shadow: 0 2px 8px rgba(10, 42, 107, 0.09);
+        }
+        .turnover-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        .turnover-card {
+            position: relative;
+            overflow: hidden;
+            min-height: 128px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: var(--bg-secondary);
+            box-shadow: var(--card-shadow);
+        }
+        .turnover-card::after {
+            content: '';
+            position: absolute;
+            top: -24px;
+            right: -24px;
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            background: var(--accent-light);
+            opacity: 0.8;
+        }
+        .turnover-card-label {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+        .turnover-card strong {
+            display: block;
+            position: relative;
+            z-index: 1;
+            margin: 10px 0 5px;
+            color: var(--text);
+            font-size: clamp(20px, 2vw, 27px);
+            letter-spacing: -0.6px;
+            white-space: nowrap;
+        }
+        .turnover-card small { color: var(--text-secondary); }
+        .turnover-card.incoming strong { color: var(--success); }
+        .turnover-card.outgoing strong { color: var(--danger); }
+        .turnover-card.net.positive strong { color: var(--success); }
+        .turnover-card.net.negative strong { color: var(--danger); }
+        .turnover-account-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 18px;
+        }
+        .turnover-account-stat {
+            padding: 14px 16px;
+            border-radius: 13px;
+            background: var(--bg-tertiary);
+        }
+        .turnover-account-stat span {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+        .turnover-account-stat strong {
+            color: var(--text);
+            font-size: 17px;
+        }
+        .turnover-details {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+        .turnover-detail-chip {
+            padding: 7px 11px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+        .turnover-detail-chip strong { color: var(--text); }
+        .turnover-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.55fr) minmax(250px, 0.45fr);
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        .turnover-chart-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        .chart-legend {
+            display: flex;
+            gap: 14px;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+        .chart-legend span::before {
+            content: '';
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            margin-right: 6px;
+            border-radius: 50%;
+        }
+        .chart-legend .legend-in::before { background: var(--success); }
+        .chart-legend .legend-out::before { background: var(--danger); }
+        .turnover-chart {
+            width: 100%;
+            height: 270px;
+            border-radius: 14px;
+            background: var(--bg-tertiary);
+        }
+        .turnover-chart text {
+            fill: var(--text-secondary);
+            font: 11px 'Inter', sans-serif;
+        }
+        .turnover-chart .chart-grid { stroke: var(--border); stroke-width: 1; }
+        .turnover-chart .chart-incoming {
+            fill: none;
+            stroke: var(--success);
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .turnover-chart .chart-outgoing {
+            fill: none;
+            stroke: var(--danger);
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .turnover-chart .chart-dot-in { fill: var(--success); }
+        .turnover-chart .chart-dot-out { fill: var(--danger); }
+        .turnover-chart-empty {
+            display: grid;
+            place-items: center;
+            height: 270px;
+            border: 1px dashed var(--border);
+            border-radius: 14px;
+            color: var(--text-secondary);
+            background: var(--bg-tertiary);
+            text-align: center;
+        }
+        .breakdown-list {
+            display: grid;
+            gap: 14px;
+            margin-top: 18px;
+        }
+        .breakdown-row {
+            display: grid;
+            grid-template-columns: 82px 1fr auto;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+        .breakdown-track {
+            overflow: hidden;
+            height: 7px;
+            border-radius: 8px;
+            background: var(--border);
+        }
+        .breakdown-track span {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            background: var(--accent-blue);
+        }
+        .turnover-table { min-width: 1080px; }
+        .wallet-id,
+        .transaction-id-cell {
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+            color: var(--text) !important;
+            white-space: nowrap;
+        }
+        .flow-amount.incoming { color: var(--success); font-weight: 700; }
+        .flow-amount.outgoing { color: var(--danger); font-weight: 700; }
+
+        /* ================== СТАТУС СЕРВЕРА ================== */
+        .server-offline-overlay {
+            display: none;
+            position: fixed;
+            top: 86px;
+            left: 50%;
+            z-index: 1000;
+            width: min(720px, calc(100% - 32px));
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+        .server-offline-overlay.show { display: block; }
+        .server-offline-card {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid rgba(217, 119, 6, 0.35);
+            border-radius: 16px;
+            background: var(--bg-secondary);
+            box-shadow: 0 14px 45px rgba(0, 0, 0, 0.18);
+            text-align: left;
+            pointer-events: auto;
+        }
+        .server-offline-icon {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            background: rgba(217, 119, 6, 0.12);
+            font-size: 22px;
+        }
+        .server-offline-card h2 {
+            margin-bottom: 2px;
+            color: var(--text);
+            font-size: 16px;
+        }
+        .server-offline-card p {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+        .server-offline-card .btn-primary {
+            min-width: 110px;
+            padding: 9px 16px;
+            font-size: 13px;
+        }
+        .server-offline-hint {
+            display: none;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+        .metrics-note {
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* ================== ФУТЕР ================== */
+        .footer {
+            background: var(--bg-tertiary);
+            padding: 30px 0;
+            border-top: 1px solid var(--border);
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .footer .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .footer-links a {
+            text-decoration: none;
+            color: var(--text);
+            margin-left: 28px;
+            transition: color 0.2s;
+            cursor: pointer;
+        }
+        .footer-links a:hover {
+            color: var(--accent-blue);
+        }
+
+        /* ================== ОНЛАЙН-ЧАТ ================== */
+        .chat-button {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent));
+            color: white;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(26, 79, 184, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            z-index: 998;
+            transition: transform 0.2s;
+            animation: chatPulse 2.5s infinite;
+        }
+        .chat-button:hover {
+            transform: scale(1.08);
+            animation-play-state: paused;
+        }
+        @keyframes chatPulse {
+            0%   { box-shadow: 0 10px 30px rgba(26, 79, 184, 0.45), 0 0 0 0 rgba(26, 79, 184, 0.5); }
+            70%  { box-shadow: 0 10px 30px rgba(26, 79, 184, 0.45), 0 0 0 18px rgba(26, 79, 184, 0); }
+            100% { box-shadow: 0 10px 30px rgba(26, 79, 184, 0.45), 0 0 0 0 rgba(26, 79, 184, 0); }
+        }
+
+        .chat-window {
+            position: fixed;
+            bottom: 100px;
+            right: 28px;
+            width: 340px;
+            height: 460px;
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            border: 1px solid var(--border);
+            display: none;
+            flex-direction: column;
+            z-index: 999;
+            overflow: hidden;
+        }
+        .chat-window.open {
+            display: flex;
+            animation: chatOpen 0.3s ease;
+        }
+        @keyframes chatOpen {
+            from { opacity: 0; transform: translateY(20px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .chat-header {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent));
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .chat-header .chat-title {
+            font-weight: 600;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .chat-header .chat-status {
+            width: 8px;
+            height: 8px;
+            background: #4ade80;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .chat-header .chat-close {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .chat-body {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .chat-msg {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        .chat-msg.bot {
+            background: var(--accent-light);
+            color: var(--text);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+        .chat-msg.user {
+            background: var(--accent-blue);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+        .chat-input {
+            display: flex;
+            border-top: 1px solid var(--border);
+            padding: 10px;
+            gap: 8px;
+        }
+        .chat-input input {
+            flex: 1;
+            border: 1.5px solid var(--border);
+            border-radius: 20px;
+            padding: 10px 14px;
+            font-size: 14px;
+            font-family: inherit;
+            background: var(--bg-tertiary);
+            color: var(--text);
+        }
+        .chat-input input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+        .chat-input button {
+            background: var(--accent-blue);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chat-input button:hover {
+            background: var(--accent);
+        }
+
+        /* ================== АДАПТИВ ================== */
+        @media (max-width: 1250px) {
+            .search-box { display: none; }
+        }
+
+        @media (max-width: 1100px) {
+            .search-box input { width: 140px; }
+            .nav-links { gap: 12px; font-size: 13px; }
+            .turnover-summary-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 900px) {
+            .hero-grid { grid-template-columns: 1fr; }
+            .card-grid { grid-template-columns: 1fr 1fr; }
+            .hero h1 { font-size: 32px; }
+            .hero p { max-width: 100%; }
+            .two-cols { grid-template-columns: 1fr; }
+            .page-title { font-size: 28px; }
+            .offices-grid { grid-template-columns: 1fr 1fr; }
+            .summary-grid { grid-template-columns: 1fr 1fr; }
+            .turnover-layout { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 600px) {
+            .card-grid { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+            .search-box { display: none; }
+            /* The client name does not fit next to "Выйти" on a phone. */
+            .auth-user-badge.show { display: none; }
+            .header .container { justify-content: center; }
+            .app-flex { flex-direction: column; text-align: center; }
+            .footer .container { flex-direction: column; text-align: center; }
+            .footer-links a { margin: 0 12px; }
+            .offices-grid { grid-template-columns: 1fr; }
+            .logo img { height: 44px; }
+            .chat-window {
+                width: calc(100% - 32px);
+                right: 16px;
+                bottom: 90px;
+                height: 70vh;
+            }
+            .balance-amount { font-size: 26px; }
+            .balance-bar { padding: 16px 20px; }
+            .form-row, .check-grid, .limit-grid { grid-template-columns: 1fr; }
+            .summary-grid { grid-template-columns: 1fr 1fr; }
+            .risk-top { flex-direction: column; }
+            .transaction-side { align-items: flex-start; }
+            .info-block ul li.transaction-row { flex-direction: column; gap: 8px; }
+            .turnover-summary-grid,
+            .turnover-account-grid { grid-template-columns: 1fr; }
+            .turnover-toolbar { align-items: stretch; }
+            .period-switch { justify-content: space-between; }
+            .period-switch button { flex: 1; min-width: 0; }
+            .public-account strong { max-width: calc(100vw - 120px); }
+            .server-offline-overlay { top: 72px; }
+            .server-offline-card {
+                grid-template-columns: auto 1fr;
+            }
+            .server-offline-card .btn-primary { grid-column: 1 / -1; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="server-offline-overlay" id="server-offline" role="alert" aria-live="assertive" aria-hidden="true">
+        <div class="server-offline-card">
+            <div class="server-offline-icon">😔</div>
+            <div>
+                <h2>Услуги временно недоступны 😔</h2>
+                <p>Сервер RBT не запущен. Запустите backend и повторите подключение.</p>
+                <span class="server-offline-hint" id="server-offline-hint"></span>
+            </div>
+            <button type="button" class="btn-primary" id="server-retry-btn" onclick="retryServerConnection()">Повторить</button>
+        </div>
+    </div>
+
+    <!-- Время банка сдвинуто администратором в тест-лаборатории -->
+    <div id="test-time-banner" role="status" hidden style="position:sticky;top:0;z-index:1001;padding:8px 16px;text-align:center;font-size:13px;font-weight:600;color:#7c4a03;background:#fff4de;border-bottom:1px solid #f3d9a4;"></div>
+
+    <!-- ================== ШАПКА ================== -->
+    <header class="header">
+        <div class="container">
+            <div class="logo" onclick="goTo('home')">
+                <img src="logo.png" alt="RBT Bank">
+            </div>
+            <nav class="nav-links">
+                <a onclick="goTo('my-bank')" data-nav="my-bank" data-i18n="nav_bank">Мой банк</a>
+                <a onclick="goTo('turnover')" data-nav="turnover" data-i18n="nav_turnover">Оборот</a>
+                <a onclick="goTo('transfers')" data-nav="transfers" data-i18n="nav_transfers">Переводы</a>
+            </nav>
+            <div class="header-actions">
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="Поиск..." oninput="doSearch()" onfocus="doSearch()">
+                    <span class="search-icon">🔍</span>
+                    <div class="search-results" id="search-results"></div>
+                </div>
+                <div class="lang-switch">
+                    <button onclick="setLang('kz')" data-lang="kz">KZ</button>
+                    <button onclick="setLang('ru')" data-lang="ru" class="active">RU</button>
+                    <button onclick="setLang('en')" data-lang="en">EN</button>
+                </div>
+                <button class="theme-toggle" onclick="toggleTheme()" aria-label="Тема">
+                    <span id="theme-icon">🌙</span>
+                </button>
+                <span class="auth-user-badge" id="auth-user-badge" aria-live="polite"></span>
+                <button onclick="handleAuthAction()" class="btn-primary" id="auth-action-btn">Войти</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================== ГЛАВНАЯ ================== -->
+    <div id="page-home" class="page active">
+        <section class="hero">
+            <div class="container hero-grid">
+                <div>
+                    <h1>Ваш финансовый <span class="highlight">центр</span> в одном приложении</h1>
+                    <p>Переводы, история операций и управление счётом — всё просто и безопасно с RBT.</p>
+                    <div class="hero-actions">
+                        <button onclick="goTo('login')" class="btn-primary">Открыть счёт</button>
+                        <button onclick="goTo('my-bank')" class="btn-secondary">Мой банк</button>
+                    </div>
+                    <div style="margin-top: 24px; font-size: 14px; color: var(--text-secondary); display: flex; gap: 24px; flex-wrap: wrap;">
+                        <span>✅ 1 млн+ клиентов</span>
+                        <span>✅ 24/7 поддержка</span>
+                    </div>
+                </div>
+                <div class="hero-visual" aria-hidden="true">
+                    <div class="hero-float hero-float-security">
+                        <span class="hero-float-icon">🛡️</span>
+                        <span><strong>Каждый перевод под защитой</strong><small>Антифрод проверяет операцию на сервере</small></span>
+                    </div>
+                    <div class="hero-card">
+                        <div class="hero-card-top">
+                            <img src="logo.png" alt="">
+                            <span>DEBIT</span>
+                        </div>
+                        <div class="hero-card-chip"></div>
+                        <div class="hero-card-number">4400 •••• •••• 2026</div>
+                        <div class="hero-card-bottom"><span>RBT Bank</span><span>12/30</span></div>
+                    </div>
+                    <div class="hero-float hero-float-transfer">
+                        <span class="hero-float-icon">↗</span>
+                        <span><strong>Перевод выполнен</strong><small>по номеру телефона · за секунды</small></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="services">
+            <div class="container">
+                <h2 class="section-title reveal">Главные возможности</h2>
+                <div class="card-grid">
+                    <div class="card reveal" onclick="goTo('my-bank')">
+                        <div class="card-icon">💳</div>
+                        <h3>Мой банк</h3>
+                        <p>Баланс, история операций и переводы — всё в одном месте.</p>
+                        <span class="card-link">Открыть →</span>
+                    </div>
+                    <div class="card reveal" onclick="goTo('transfers')">
+                        <div class="card-icon">↗️</div>
+                        <h3>Переводы</h3>
+                        <p>Мгновенные переводы по номеру телефона клиентам RBT.</p>
+                        <span class="card-link">Перевести →</span>
+                    </div>
+                    <div class="card reveal" onclick="goTo('turnover')">
+                        <div class="card-icon">📊</div>
+                        <h3>Оборот денег</h3>
+                        <p>Входящие и исходящие деньги, лимит и движение средств по счёту.</p>
+                        <span class="card-link">Смотреть →</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="app-section">
+            <div class="container app-flex reveal">
+                <div class="app-text">
+                    <h2>Всё в приложении RBT</h2>
+                    <p>Скачайте приложение и получите 500 бонусов на счёт.</p>
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <button onclick="goTo('login')" class="btn-primary">App Store</button>
+                        <button onclick="goTo('login')" class="btn-secondary">Google Play</button>
+                    </div>
+                </div>
+                <div>
+                    <div class="qr-placeholder">📲 QR-код</div>
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-top: 8px;">Наведите камеру для перехода</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ================== МОЙ БАНК ================== -->
+    <div id="page-my-bank" class="page">
+        <div class="inner-page">
+            <div class="container">
+                <button class="btn-back" onclick="goTo('home')">← Назад на главную</button>
+                <h1 class="page-title">💳 Мой банк</h1>
+                <p class="page-subtitle">Актуальный баланс, лимиты и история операций по вашему счёту.</p>
+
+                <div class="page-content">
+                    <div class="inline-message" id="account-message" role="status"></div>
+                    <div class="inline-message" id="account-block-banner" role="alert"></div>
+                    <div class="two-cols">
+                        <div class="info-block reveal balance-hero">
+                            <h3>Баланс</h3>
+                            <p class="my-balance-display" id="account-balance" style="font-weight: 700;">—</p>
+                            <p id="account-caption">Загрузка данных счёта…</p>
+                            <span class="balance-shield">🛡️ Переводы проверяет антифрод RBT</span>
+                        </div>
+                        <div class="info-block reveal">
+                            <h3>Суточный лимит</h3>
+                            <p id="daily-limit-value" style="font-size: 28px; color: var(--gold); font-weight: 700;">—</p>
+                            <div class="limit-progress" aria-label="Использование суточного лимита"><span id="daily-limit-progress"></span></div>
+                            <div class="limit-details">
+                                <span>Использовано: <strong id="daily-spent-value">—</strong></span>
+                                <span>Осталось: <strong id="daily-remaining-value">—</strong></span>
+                            </div>
+                            <p class="readonly-limit-note">🔒 Лимит устанавливается администратором банка. Клиент может только просматривать его использование.</p>
+                        </div>
+                    </div>
+
+                    <div class="info-block reveal">
+                        <h3>Последние операции</h3>
+                        <ul id="transaction-history">
+                            <li><span>Загрузка операций…</span></li>
+                        </ul>
+                        <div class="inline-message" id="transactions-message" role="status"></div>
+                    </div>
+                </div>
+
+                <div class="action-row">
+                    <button onclick="goTo('transfers')" class="btn-primary">Перевести деньги</button>
+                    <button onclick="goTo('turnover')" class="btn-secondary">Оборот денег</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================== ОБОРОТ ДЕНЕГ ================== -->
+    <div id="page-turnover" class="page">
+        <div class="inner-page">
+            <div class="container">
+                <button class="btn-back" onclick="goTo('home')">← Назад на главную</button>
+                <h1 class="page-title">📈 Оборот денег</h1>
+                <p class="page-subtitle">Анонимизированная аналитика входящих и исходящих денежных потоков без имён, телефонов и других персональных данных.</p>
+
+                <div class="turnover-toolbar">
+                    <div class="public-account" title="Публичный псевдоним счёта">
+                        <span class="public-account-icon">#</span>
+                        <div>
+                            <span>Публичный ID кошелька</span>
+                            <strong id="turnover-public-account">Загрузка…</strong>
+                        </div>
+                    </div>
+                    <div class="period-switch" aria-label="Период аналитики">
+                        <button type="button" data-period="7" onclick="setTurnoverPeriod('7')">7 дней</button>
+                        <button type="button" class="active" data-period="30" onclick="setTurnoverPeriod('30')">30 дней</button>
+                        <button type="button" data-period="90" onclick="setTurnoverPeriod('90')">90 дней</button>
+                        <button type="button" data-period="all" onclick="setTurnoverPeriod('all')">Всё</button>
+                    </div>
+                </div>
+
+                <div class="inline-message" id="turnover-message" role="status"></div>
+
+                <div class="turnover-summary-grid">
+                    <div class="turnover-card incoming">
+                        <span class="turnover-card-label">Входящие</span>
+                        <strong id="turnover-incoming">—</strong>
+                        <small>Зачислено за период</small>
+                    </div>
+                    <div class="turnover-card outgoing">
+                        <span class="turnover-card-label">Исходящие</span>
+                        <strong id="turnover-outgoing">—</strong>
+                        <small>Отправлено за период</small>
+                    </div>
+                    <div class="turnover-card net" id="turnover-net-card">
+                        <span class="turnover-card-label">Чистый поток</span>
+                        <strong id="turnover-net">—</strong>
+                        <small>Входящие минус исходящие</small>
+                    </div>
+                    <div class="turnover-card">
+                        <span class="turnover-card-label">Общий оборот</span>
+                        <strong id="turnover-total">—</strong>
+                        <small>Все движения денег</small>
+                    </div>
+                </div>
+
+                <div class="info-block" style="margin-bottom: 24px;">
+                    <h3>Суточный лимит</h3>
+                    <p>Лимит применяется сервером до выполнения каждой исходящей операции.</p>
+                    <div class="turnover-account-grid">
+                        <div class="turnover-account-stat">
+                            <span>Установлен</span>
+                            <strong id="turnover-daily-limit">—</strong>
+                        </div>
+                        <div class="turnover-account-stat">
+                            <span>Использовано сегодня</span>
+                            <strong id="turnover-daily-spent">—</strong>
+                        </div>
+                        <div class="turnover-account-stat">
+                            <span>Осталось сегодня</span>
+                            <strong id="turnover-daily-remaining">—</strong>
+                        </div>
+                    </div>
+                    <div class="limit-progress" aria-label="Использование лимита"><span id="turnover-limit-progress"></span></div>
+                    <div class="turnover-details">
+                        <span class="turnover-detail-chip">Операций: <strong id="turnover-operation-count">0</strong></span>
+                        <span class="turnover-detail-chip">На проверке: <strong id="turnover-held-review">—</strong></span>
+                        <span class="turnover-detail-chip">Заблокировано: <strong id="turnover-blocked-amount">—</strong></span>
+                    </div>
+                </div>
+
+                <div class="turnover-layout">
+                    <div class="info-block">
+                        <div class="turnover-chart-head">
+                            <div>
+                                <h3>Динамика по дням</h3>
+                                <p>Входящие и исходящие потоки за выбранный период.</p>
+                            </div>
+                            <div class="chart-legend" aria-hidden="true">
+                                <span class="legend-in">Входящие</span>
+                                <span class="legend-out">Исходящие</span>
+                            </div>
+                        </div>
+                        <div id="turnover-chart-container">
+                            <div class="turnover-chart-empty">Загрузка графика…</div>
+                        </div>
+                    </div>
+                    <div class="info-block">
+                        <h3>Контроль операций</h3>
+                        <p>Количество транзакций по статусам: выполнено, на проверке банка, отклонено.</p>
+                        <h4 style="margin-top: 18px; color: var(--text);">Статусы</h4>
+                        <div class="breakdown-list" id="turnover-status-counts"></div>
+                    </div>
+                </div>
+
+                <div class="info-block">
+                    <h3>Анонимизированные денежные потоки</h3>
+                    <p>В таблице используются только псевдонимы кошельков и технические ID операций.</p>
+                    <div class="table-wrap" style="margin-top: 18px;">
+                        <table class="data-table turnover-table">
+                            <thead>
+                                <tr>
+                                    <th>Transaction ID</th>
+                                    <th>Откуда</th>
+                                    <th>Куда</th>
+                                    <th>Сумма</th>
+                                    <th>Направление</th>
+                                    <th>Статус</th>
+                                    <th>Время</th>
+                                </tr>
+                            </thead>
+                            <tbody id="turnover-flows-body">
+                                <tr><td colspan="7" class="table-empty">Загрузка операций…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================== ПЕРЕВОДЫ ================== -->
+    <div id="page-transfers" class="page">
+        <div class="inner-page">
+            <div class="container">
+                <button class="btn-back" onclick="goTo('home')">← Назад на главную</button>
+                <h1 class="page-title">↗️ Переводы</h1>
+                <p class="page-subtitle">Мгновенные переводы клиентам RBT по номеру телефона.</p>
+
+                <div class="balance-bar">
+                    <div class="balance-info">
+                        <span class="balance-label">Доступно на счёте · суточный остаток <strong id="transfer-daily-remaining">—</strong></span>
+                        <span class="balance-amount" id="transfer-balance">—</span>
+                    </div>
+                    <button class="balance-refresh" onclick="refreshBalance(this)" title="Обновить баланс">🔄</button>
+                </div>
+
+                <div class="inline-message" id="transfer-block-banner" role="alert"></div>
+                <div class="page-content">
+                    <div class="info-block">
+                        <h3>Сделать перевод</h3>
+                        <div class="form-group">
+                            <label for="transfer-phone">Номер телефона получателя (клиент RBT)</label>
+                            <input type="tel" id="transfer-phone" placeholder="+7 (___) ___-__-__" maxlength="18" autocomplete="off" inputmode="numeric">
+                        </div>
+                        <!-- Банк поддерживает один тип операции — перевод клиенту RBT -->
+                        <input type="hidden" id="transfer-type" value="TRANSFER">
+                        <div class="form-group">
+                            <label for="transfer-amount">Сумма перевода (₸)</label>
+                            <input type="number" placeholder="1000" id="transfer-amount" min="1" step="1" oninput="checkTransferAmount()">
+                            <div class="balance-hint" id="balance-hint"></div>
+                        </div>
+                        <div class="quick-amounts">
+                            <button type="button" onclick="setAmount(1000)">1 000 ₸</button>
+                            <button type="button" onclick="setAmount(5000)">5 000 ₸</button>
+                            <button type="button" onclick="setAmount(10000)">10 000 ₸</button>
+                            <button type="button" onclick="setAmount(50000)">50 000 ₸</button>
+                        </div>
+                        <button type="button" class="btn-primary" style="width: 100%; margin-top: 8px;" id="transfer-btn" onclick="doTransfer()">Перевести</button>
+                        <div class="inline-message" id="transfer-message" role="status"></div>
+                    </div>
+
+                    <div class="info-block" id="transfer-result-card" hidden>
+                        <h3>Результат операции</h3>
+                        <div id="transfer-result"></div>
+                    </div>
+
+                    <div class="info-block reveal">
+                        <h3>Как перевести деньги</h3>
+                        <ul>
+                            <li><span>Перевод клиенту RBT по номеру телефона</span><strong>Мгновенно, 0%</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================== ОТДЕЛЕНИЯ ================== -->
+    <div id="page-offices" class="page">
+        <div class="inner-page">
+            <div class="container">
+                <button class="btn-back" onclick="goTo('home')">← Назад на главную</button>
+                <h1 class="page-title">📍 Отделения RBT</h1>
+                <p class="page-subtitle">Найдите ближайшее отделение или банкомат RBT.</p>
+
+                <div class="offices-grid">
+                    <div class="office-card reveal"><div class="office-city">🏙️ Алматы</div><p>ул. Абая, 100</p><p>Пн–Пт: 09:00–19:00</p><p>Сб: 10:00–16:00</p><span class="office-status">Открыто</span></div>
+                    <div class="office-card reveal"><div class="office-city">🏙️ Астана</div><p>пр. Мангилик Ел, 55</p><p>Пн–Пт: 09:00–19:00</p><p>Сб: 10:00–16:00</p><span class="office-status">Открыто</span></div>
+                    <div class="office-card reveal"><div class="office-city">🏙️ Шымкент</div><p>ул. Тауке Хана, 25</p><p>Пн–Пт: 09:00–18:00</p><p>Сб: 10:00–15:00</p><span class="office-status">Открыто</span></div>
+                    <div class="office-card reveal"><div class="office-city">🏙️ Караганда</div><p>пр. Бухар жырау, 40</p><p>Пн–Пт: 09:00–18:00</p><p>Сб: выходной</p><span class="office-status">Открыто</span></div>
+                    <div class="office-card reveal"><div class="office-city">🏙️ Актобе</div><p>ул. Абулхаир хана, 12</p><p>Пн–Пт: 09:00–18:00</p><p>Сб: 10:00–14:00</p><span class="office-status">Открыто</span></div>
+                    <div class="office-card reveal"><div class="office-city">🏙️ Атырау</div><p>ул. Сатпаева, 30</p><p>Пн–Пт: 09:00–18:00</p><p>Сб: выходной</p><span class="office-status">Открыто</span></div>
+                    <div class="office-card reveal"><div class="office-city">🏙️ Тараз</div><p>ул. Толе би, 60</p><p>Пн–Пт: 09:00–18:00</p><p>Сб: 10:00–15:00</p><span class="office-status">Открыто</span></div>
+                    <div class="office-card reveal"><div class="office-city">🏙️ Павлодар</div><p>ул. Ленина, 15</p><p>Пн–Пт: 09:00–18:00</p><p>Сб: выходной</p><span class="office-status">Открыто</span></div>
+                    <div class="office-card reveal"><div class="office-city">🏙️ Усть-Каменогорск</div><p>пр. Независимости, 20</p><p>Пн–Пт: 09:00–18:00</p><p>Сб: 10:00–14:00</p><span class="office-status">Открыто</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================== О БАНКЕ ================== -->
+    <div id="page-about" class="page">
+        <div class="inner-page">
+            <div class="container">
+                <button class="btn-back" onclick="goTo('home')">← Назад на главную</button>
+                <h1 class="page-title">🏦 О банке RBT</h1>
+                <p class="page-subtitle">RBT — современный цифровой банк для каждого клиента.</p>
+
+                <div class="page-content">
+                    <div class="two-cols">
+                        <div class="info-block reveal">
+                            <h3>Наша миссия</h3>
+                            <p>Сделать финансовые услуги простыми, быстрыми и доступными для всех жителей Казахстана.</p>
+                        </div>
+                        <div class="info-block reveal">
+                            <h3>Цифры</h3>
+                            <p>• 1 000 000+ клиентов</p>
+                            <p>• 100+ отделений</p>
+                            <p>• 24/7 поддержка</p>
+                        </div>
+                    </div>
+
+                    <div class="info-block reveal">
+                        <h3>Контакты</h3>
+                        <p>📞 Телефон: <strong>+7 (700) 000-00-00</strong></p>
+                        <p>✉️ Email: <strong>support@rbt.kz</strong></p>
+                        <p>🏢 Адрес: <strong>г. Алматы, ул. Абая, 100</strong></p>
+                    </div>
+
+                    <h3 class="section-title" style="margin-top: 20px;">Частые вопросы</h3>
+                    <div class="faq-item" onclick="toggleFaq(this)">
+                        <div class="faq-question">Как открыть счёт в RBT?</div>
+                        <div class="faq-answer">Нажмите «Войти» в правом верхнем углу и заполните короткую форму. Счёт откроется за 2 минуты.</div>
+                    </div>
+                    <div class="faq-item" onclick="toggleFaq(this)">
+                        <div class="faq-question">Почему перевод ушёл на проверку?</div>
+                        <div class="faq-answer">Если перевод выглядит необычно, система безопасности задерживает его до решения специалиста. Деньги при этом не списываются.</div>
+                    </div>
+                    <div class="faq-item" onclick="toggleFaq(this)">
+                        <div class="faq-question">Как связаться с поддержкой?</div>
+                        <div class="faq-answer">Позвоните +7 (700) 000-00-00 или напишите support@rbt.kz. Работаем 24/7.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================== ВХОД ================== -->
+    <div id="page-login" class="page">
+        <div class="inner-page">
+            <div class="container">
+                <button class="btn-back" onclick="goTo('home')">← Назад на главную</button>
+                <h1 class="page-title">🔐 Вход в RBT Банк</h1>
+                <p class="page-subtitle">Войдите в личный кабинет, чтобы управлять счетами.</p>
+
+                <div class="page-content">
+                    <div class="info-block" style="max-width: 500px;">
+                        <div class="auth-tabs" role="tablist" aria-label="Авторизация">
+                            <button type="button" id="auth-login-tab" class="active" role="tab" aria-selected="true" onclick="setAuthMode('login')">Вход</button>
+                            <button type="button" id="auth-register-tab" role="tab" aria-selected="false" onclick="setAuthMode('register')">Регистрация</button>
+                        </div>
+
+                        <form id="login-form" class="auth-form" onsubmit="loginUser(event)">
+                            <h3>Вход для клиента</h3>
+                            <div class="demo-credentials">
+                                <span>Демо: <strong>demo</strong> / <strong>Demo123!</strong></span>
+                                <button type="button" onclick="fillDemoCredentials()">Подставить</button>
+                            </div>
+                            <div class="form-group">
+                                <label for="login-username">Логин</label>
+                                <input type="text" id="login-username" name="username" autocomplete="username" placeholder="Введите логин" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="login-password">Пароль</label>
+                                <input type="password" id="login-password" name="password" autocomplete="current-password" placeholder="Введите пароль" required>
+                            </div>
+                            <button class="btn-primary" id="login-submit-btn" type="submit" style="width: 100%;">Войти</button>
+                        </form>
+
+                        <form id="register-form" class="auth-form" onsubmit="registerUser(event)" hidden>
+                            <h3>Новый клиент</h3>
+                            <p style="margin-bottom: 18px;">Стартовый баланс и банковские настройки создаст сервер.</p>
+                            <div class="form-group">
+                                <label for="register-owner-name">Имя клиента</label>
+                                <input type="text" id="register-owner-name" name="owner_name" autocomplete="name" placeholder="Например, Айдана" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="register-username">Логин</label>
+                                <input type="text" id="register-username" name="username" autocomplete="username" placeholder="Придумайте логин" minlength="3" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="register-phone">Номер телефона</label>
+                                <input type="tel" id="register-phone" name="phone" autocomplete="tel" placeholder="+7 (___) ___-__-__" maxlength="18" inputmode="numeric" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="register-password">Пароль</label>
+                                <input type="password" id="register-password" name="password" autocomplete="new-password" placeholder="Придумайте пароль" minlength="8" required>
+                            </div>
+                            <button class="btn-primary" id="register-submit-btn" type="submit" style="width: 100%;">Создать счёт</button>
+                        </form>
+                        <div class="inline-message" id="auth-message" role="status" aria-live="polite"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================== РЕГИСТРАЦИЯ ================== -->
+    <div id="page-register" class="page">
+        <div class="inner-page">
+            <div class="container">
+                <button class="btn-back" onclick="goTo('home')">← Назад на главную</button>
+                <h1 class="page-title">📝 Открыть счёт в RBT</h1>
+                <p class="page-subtitle">Заполните форму — счёт откроется за 2 минуты.</p>
+
+                <div class="page-content">
+                    <div class="info-block" style="max-width: 500px;">
+                        <h3>Регистрация</h3>
+                        <div class="form-group">
+                            <label>Имя</label>
+                            <input type="text" placeholder="Введите имя">
+                        </div>
+                        <div class="form-group">
+                            <label>Номер телефона</label>
+                            <input type="tel" placeholder="+7 (___) ___-__-__">
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" placeholder="example@mail.kz">
+                        </div>
+                        <button class="btn-primary" style="width: 100%;" onclick="alert('Заявка отправлена! (демо)')">Открыть счёт</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================== ФУТЕР ================== -->
+    <footer class="footer">
+        <div class="container">
+            <div>© 2026 RBT Банк. Все права защищены.</div>
+            <div class="footer-links">
+                <a onclick="goTo('about')">О банке</a>
+                <a onclick="goTo('offices')">Отделения</a>
+                <a onclick="goTo('about')">Контакты</a>
+                <a onclick="goTo('about')">Политика</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================== ЧАТ ================== -->
+    <button class="chat-button" onclick="toggleChat()" aria-label="Открыть чат">💬</button>
+    <div class="chat-window" id="chat-window">
+        <div class="chat-header">
+            <div class="chat-title">
+                <span class="chat-status"></span>
+                Поддержка RBT
+            </div>
+            <button class="chat-close" onclick="toggleChat()">×</button>
+        </div>
+        <div class="chat-body" id="chat-body">
+            <div class="chat-msg bot">Здравствуйте! 👋 Я виртуальный помощник RBT. Чем могу помочь?</div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="chat-input" placeholder="Введите сообщение..." onkeypress="if(event.key==='Enter')sendChat()">
+            <button onclick="sendChat()">➤</button>
+        </div>
+    </div>
+
+    <!-- ================== JAVASCRIPT ================== -->
+    <script>
+        // ============ НАВИГАЦИЯ ============
+        function goTo(pageId) {
+            // Старая страница заявки заменена настоящей регистрацией на странице входа.
+            if (pageId === 'register') {
+                goTo('login');
+                setAuthMode('register');
+                return;
+            }
+            if (PROTECTED_PAGES.has(pageId) && !authToken) {
+                pendingPage = pageId;
+                goTo('login');
+                setInlineMessage('auth-message', 'warning', 'Войдите или зарегистрируйтесь, чтобы открыть этот раздел.');
+                return;
+            }
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById('page-' + pageId);
+            if (target) target.classList.add('active');
+
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            const navLink = document.querySelector(`.nav-links a[data-nav="${pageId}"]`);
+            if (navLink) navLink.classList.add('active');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            history.pushState({ page: pageId }, '', '#' + pageId);
+
+            setTimeout(initReveal, 50);
+            activatePageData(pageId);
+        }
+
+        function activatePageData(pageId) {
+            if (PROTECTED_PAGES.has(pageId) && !authToken) {
+                goTo(pageId);
+                return;
+            }
+            if (pageId === 'my-bank') {
+                loadAccount().catch(() => {});
+                loadTransactions().catch(() => {});
+            }
+            if (pageId === 'turnover') loadTurnover().catch(() => {});
+            if (pageId === 'transfers') loadAccount().catch(() => {});
+        }
+
+        window.addEventListener('popstate', (e) => {
+            const pageId = (e.state && e.state.page) || 'home';
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById('page-' + pageId);
+            if (target) target.classList.add('active');
+
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            const navLink = document.querySelector(`.nav-links a[data-nav="${pageId}"]`);
+            if (navLink) navLink.classList.add('active');
+            activatePageData(pageId);
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const hash = window.location.hash.replace('#', '');
+            if (hash && document.getElementById('page-' + hash)) {
+                goTo(hash);
+            } else {
+                history.replaceState({ page: 'home' }, '', '#home');
+            }
+            initReveal();
+            initPhoneMask();
+            initPhoneMask('register-phone');
+            getDeviceId();
+            ['transfer-phone', 'transfer-amount', 'transfer-type'].forEach(id => {
+                const field = document.getElementById(id);
+                if (field) field.addEventListener('input', resetTransferAttempt);
+            });
+            checkServerHealth();
+            window.setInterval(checkServerHealth, 30000);
+            restoreClientSession();
+        });
+
+        // ============ FAQ ============
+        function toggleFaq(el) {
+            el.classList.toggle('open');
+        }
+
+        // ============ ТЁМНАЯ ТЕМА ============
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+            const isDark = document.body.classList.contains('dark');
+            document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+            localStorage.setItem('rbt-theme', isDark ? 'dark' : 'light');
+        }
+
+        (function() {
+            const saved = localStorage.getItem('rbt-theme');
+            if (saved === 'dark') {
+                document.body.classList.add('dark');
+                document.getElementById('theme-icon').textContent = '☀️';
+            }
+        })();
+
+        // ============ ФОРМАТИРОВАНИЕ ЧИСЕЛ ============
+        function formatNumber(n) {
+            return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        }
+
+        // ============ АНИМАЦИИ ============
+        function initReveal() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry, i) => {
+                    if (entry.isIntersecting) {
+                        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+            document.querySelectorAll('.reveal:not(.visible)').forEach(el => observer.observe(el));
+        }
+
+        // ============ ПОИСК ============
+        const searchIndex = [
+            { title: 'Мой банк', page: 'my-bank', keywords: 'баланс карта счёт операции бонусы' },
+            { title: 'Оборот денег', page: 'turnover', keywords: 'аналитика деньги входящие исходящие поток кошелёк лимит транзакции' },
+            { title: 'Переводы', page: 'transfers', keywords: 'перевод деньги отправить сбп' },
+            { title: 'Отделения', page: 'offices', keywords: 'отделения банкоматы адреса города' },
+            { title: 'О банке', page: 'about', keywords: 'о банке миссия контакты faq вопросы' },
+            { title: 'Вход', page: 'login', keywords: 'вход логин пароль личный кабинет' },
+            { title: 'Регистрация', page: 'register', keywords: 'регистрация открыть счёт новый клиент' }
+        ];
+
+        function doSearch() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            const results = document.getElementById('search-results');
+
+            if (!query) {
+                results.classList.remove('show');
+                return;
+            }
+
+            const matches = searchIndex.filter(item =>
+                item.title.toLowerCase().includes(query) ||
+                item.keywords.toLowerCase().includes(query)
+            );
+
+            if (matches.length === 0) {
+                results.innerHTML = '<div class="no-results">Ничего не найдено</div>';
+            } else {
+                results.innerHTML = matches.map(m =>
+                    `<a onclick="goTo('${m.page}'); document.getElementById('search-input').value = ''; document.getElementById('search-results').classList.remove('show');">
+                        📄 ${m.title}
+                    </a>`
+                ).join('');
+            }
+            results.classList.add('show');
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.search-box')) {
+                document.getElementById('search-results').classList.remove('show');
+            }
+        });
+
+        // ============ ЯЗЫКИ ============
+        const translations = {
+            ru: { nav_bank: 'Мой банк', nav_turnover: 'Оборот', nav_transfers: 'Переводы', login: 'Войти' },
+            kz: { nav_bank: 'Менің банкім', nav_turnover: 'Айналым', nav_transfers: 'Аударымдар', login: 'Кіру' },
+            en: { nav_bank: 'My bank', nav_turnover: 'Turnover', nav_transfers: 'Transfers', login: 'Log in' }
+        };
+
+        function setLang(lang) {
+            document.querySelectorAll('.lang-switch button').forEach(b => {
+                b.classList.toggle('active', b.dataset.lang === lang);
+            });
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.dataset.i18n;
+                if (translations[lang] && translations[lang][key]) {
+                    el.textContent = translations[lang][key];
+                }
+            });
+            localStorage.setItem('rbt-lang', lang);
+        }
+
+        (function() {
+            const saved = localStorage.getItem('rbt-lang');
+            if (saved && saved !== 'ru') setLang(saved);
+        })();
+
+        // ============ ЧАТ ============
+        function toggleChat() {
+            document.getElementById('chat-window').classList.toggle('open');
+        }
+
+        function sendChat() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const body = document.getElementById('chat-body');
+
+            const userMsg = document.createElement('div');
+            userMsg.className = 'chat-msg user';
+            userMsg.textContent = text;
+            body.appendChild(userMsg);
+            input.value = '';
+            body.scrollTop = body.scrollHeight;
+
+            setTimeout(() => {
+                const botMsg = document.createElement('div');
+                botMsg.className = 'chat-msg bot';
+                botMsg.textContent = getBotReply(text);
+                body.appendChild(botMsg);
+                body.scrollTop = body.scrollHeight;
+            }, 700);
+        }
+
+        function getBotReply(text) {
+            const t = text.toLowerCase();
+            if (t.includes('перевод') || t.includes('transfer')) return 'Переводы внутри RBT — бесплатно. Откройте раздел «Переводы».';
+            if (t.includes('баланс') || t.includes('сколько')) {
+                return accountState
+                    ? `Ваш баланс: ${formatMoney(accountState.balance, accountState.currency)}. Полная информация в разделе «Мой банк».`
+                    : 'Баланс пока не загружен. Откройте раздел «Мой банк» и обновите данные.';
+            }
+            if (t.includes('привет') || t.includes('здравств') || t.includes('hello')) return 'Здравствуйте! Чем могу помочь?';
+            if (t.includes('спасибо') || t.includes('thank')) return 'Пожалуйста! Обращайтесь 😊';
+            return 'Я вас понял. Попробуйте разделы в меню или позвоните по номеру +7 (700) 000-00-00.';
+        }
+
+        // ============ API И ОБЩЕЕ СОСТОЯНИЕ ============
+        const LOCAL_PREVIEW_HOSTS = new Set(['127.0.0.1', 'localhost']);
+        const usesSeparateLocalServer = window.location.protocol === 'file:'
+            || (LOCAL_PREVIEW_HOSTS.has(window.location.hostname) && window.location.port !== '8000');
+        const API_ROOT = usesSeparateLocalServer ? 'http://127.0.0.1:8000/api' : '/api';
+        let accountState = null;
+        let accountRequest = null;
+        let transactionsRequest = null;
+        let turnoverPeriod = '30';
+        let turnoverRequest = null;
+        let turnoverRequestSequence = 0;
+        let healthRequest = null;
+        let transferInFlight = false;
+        let transferAttempt = { fingerprint: '', key: '' };
+
+        // ============ АВТОРИЗАЦИЯ КЛИЕНТА ============
+        const CLIENT_TOKEN_KEY = 'rbt-client-token';
+        const PROTECTED_PAGES = new Set(['my-bank', 'turnover', 'transfers']);
+        let authToken = readStoredToken();
+        let currentUser = null;
+        let pendingPage = null;
+
+        function readStoredToken() {
+            try { return localStorage.getItem(CLIENT_TOKEN_KEY) || ''; } catch (_) { return ''; }
+        }
+
+        function storeToken(token) {
+            authToken = token || '';
+            try {
+                if (authToken) localStorage.setItem(CLIENT_TOKEN_KEY, authToken);
+                else localStorage.removeItem(CLIENT_TOKEN_KEY);
+            } catch (_) { /* приватный режим: токен живёт до перезагрузки */ }
+        }
+
+        function renderAuthState() {
+            const badge = document.getElementById('auth-user-badge');
+            const button = document.getElementById('auth-action-btn');
+            if (badge) {
+                badge.textContent = currentUser ? (currentUser.owner_name || currentUser.username || '') : '';
+                badge.classList.toggle('show', Boolean(currentUser));
+            }
+            if (button) button.textContent = authToken ? 'Выйти' : 'Войти';
+        }
+
+        function setAuthMode(mode) {
+            const isRegister = mode === 'register';
+            document.getElementById('login-form').hidden = isRegister;
+            document.getElementById('register-form').hidden = !isRegister;
+            const loginTab = document.getElementById('auth-login-tab');
+            const registerTab = document.getElementById('auth-register-tab');
+            loginTab.classList.toggle('active', !isRegister);
+            registerTab.classList.toggle('active', isRegister);
+            loginTab.setAttribute('aria-selected', String(!isRegister));
+            registerTab.setAttribute('aria-selected', String(isRegister));
+            setInlineMessage('auth-message');
+        }
+
+        function fillDemoCredentials() {
+            document.getElementById('login-username').value = 'demo';
+            document.getElementById('login-password').value = 'Demo123!';
+        }
+
+        function completeLogin(data, message) {
+            if (!data.token) throw new ApiError('Сервер не вернул токен доступа.');
+            storeToken(data.token);
+            currentUser = data.account || null;
+            if (currentUser) accountState = normalizeAccount(currentUser);
+            renderAuthState();
+            document.getElementById('login-form').reset();
+            document.getElementById('register-form').reset();
+            const next = pendingPage || 'my-bank';
+            pendingPage = null;
+            goTo(next);
+            // loadAccount() очищает account-message, поэтому показываем сообщение после загрузки.
+            if (message) {
+                Promise.resolve(loadAccount())
+                    .catch(() => {})
+                    .then(() => setInlineMessage('account-message', 'success', message));
+            }
+        }
+
+        async function loginUser(event) {
+            event.preventDefault();
+            setButtonLoading('login-submit-btn', true, 'Входим…');
+            setInlineMessage('auth-message', 'loading', 'Проверяем логин и пароль…');
+            try {
+                const data = await apiRequest('/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        username: document.getElementById('login-username').value.trim(),
+                        password: document.getElementById('login-password').value
+                    })
+                });
+                setInlineMessage('auth-message');
+                completeLogin(data);
+            } catch (error) {
+                setInlineMessage('auth-message', 'error', error.message);
+            } finally {
+                setButtonLoading('login-submit-btn', false);
+            }
+        }
+
+        async function registerUser(event) {
+            event.preventDefault();
+            setButtonLoading('register-submit-btn', true, 'Открываем счёт…');
+            setInlineMessage('auth-message', 'loading', 'Создаём счёт на сервере…');
+            try {
+                const data = await apiRequest('/auth/register', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        owner_name: document.getElementById('register-owner-name').value.trim(),
+                        username: document.getElementById('register-username').value.trim(),
+                        phone: document.getElementById('register-phone').value,
+                        password: document.getElementById('register-password').value
+                    })
+                });
+                setInlineMessage('auth-message');
+                const bonus = finiteNumber(data.account?.starting_bonus, 0);
+                completeLogin(data, bonus > 0
+                    ? `Счёт открыт. Стартовый баланс ${formatMoney(bonus)} зачислен из казны банка.`
+                    : 'Счёт открыт. Свободные деньги банка закончились, поэтому стартовый баланс не начислен.');
+            } catch (error) {
+                setInlineMessage('auth-message', 'error', error.message);
+            } finally {
+                setButtonLoading('register-submit-btn', false);
+            }
+        }
+
+        function logoutUser(message) {
+            storeToken('');
+            currentUser = null;
+            accountState = null;
+            transferAttempt = { fingerprint: '', key: '' };
+            renderAuthState();
+            goTo('login');
+            setAuthMode('login');
+            if (message) setInlineMessage('auth-message', 'warning', message);
+        }
+
+        function handleAuthAction() {
+            if (authToken) {
+                logoutUser();
+                goTo('home');
+            } else {
+                goTo('login');
+            }
+        }
+
+        async function restoreClientSession() {
+            renderAuthState();
+            if (!authToken) return;
+            try {
+                const data = await apiRequest('/auth/me');
+                currentUser = data.account || null;
+                if (currentUser) {
+                    accountState = normalizeAccount(currentUser);
+                    renderAccount();
+                }
+                renderAuthState();
+            } catch (_) { /* 401 обработан в apiRequest, офлайн — баннером */ }
+        }
+
+        class ApiError extends Error {
+            constructor(message, status = 0, payload = null) {
+                super(message);
+                this.name = 'ApiError';
+                this.status = status;
+                this.payload = payload;
+            }
+        }
+
+        function showServerOffline() {
+            const banner = document.getElementById('server-offline');
+            if (!banner) return;
+            banner.classList.add('show');
+            banner.setAttribute('aria-hidden', 'false');
+        }
+
+        function hideServerOffline() {
+            const banner = document.getElementById('server-offline');
+            if (!banner) return;
+            banner.classList.remove('show');
+            banner.setAttribute('aria-hidden', 'true');
+        }
+
+        function renderTestTimeBanner(health) {
+            const banner = document.getElementById('test-time-banner');
+            if (!banner) return;
+            const shifted = Math.abs(finiteNumber(health.test_time_offset_seconds, 0)) >= 1;
+            banner.hidden = !shifted;
+            if (shifted) {
+                banner.textContent = `🧪 Демонстрационный режим: время банка — ${formatDateTime(health.bank_time)}. Лимиты и история считаются по этому времени.`;
+            }
+        }
+
+        function checkServerHealth(refreshOnRecovery = true) {
+            if (healthRequest) return healthRequest;
+            const wasOffline = document.getElementById('server-offline')?.classList.contains('show');
+            healthRequest = apiRequest('/health')
+                .then((health) => {
+                    renderTestTimeBanner(health || {});
+                    if (wasOffline && refreshOnRecovery) {
+                        loadAccount().catch(() => {});
+                        if (document.getElementById('page-my-bank')?.classList.contains('active')) {
+                            loadTransactions().catch(() => {});
+                        }
+                        if (document.getElementById('page-turnover')?.classList.contains('active')) {
+                            loadTurnover(true).catch(() => {});
+                        }
+                    }
+                    return true;
+                })
+                .catch(() => {
+                    showServerOffline();
+                    return false;
+                })
+                .finally(() => { healthRequest = null; });
+            return healthRequest;
+        }
+
+        async function retryServerConnection() {
+            const button = document.getElementById('server-retry-btn');
+            setButtonLoading(button, true, 'Проверяем…');
+            try {
+                const isOnline = await checkServerHealth(false);
+                if (!isOnline) return;
+                const refreshes = [loadAccount()];
+                if (document.getElementById('page-turnover')?.classList.contains('active')) {
+                    refreshes.push(loadTurnover(true));
+                }
+                await Promise.allSettled(refreshes);
+            } finally {
+                setButtonLoading(button, false);
+            }
+        }
+
+        async function apiRequest(path, options = {}) {
+            const headers = new Headers(options.headers || {});
+            headers.set('Accept', 'application/json');
+            if (options.body && !(options.body instanceof FormData) && !headers.has('Content-Type')) {
+                headers.set('Content-Type', 'application/json');
+            }
+            if (authToken && !headers.has('Authorization')) {
+                headers.set('Authorization', `Bearer ${authToken}`);
+            }
+
+            let response;
+            let raw;
+            try {
+                response = await fetch(API_ROOT + path, {
+                    credentials: 'same-origin',
+                    ...options,
+                    headers
+                });
+                raw = await response.text();
+            } catch (error) {
+                showServerOffline();
+                throw new ApiError('Сервер недоступен. Проверьте подключение и повторите попытку.');
+            }
+
+            let payload = null;
+            if (raw) {
+                try {
+                    payload = JSON.parse(raw);
+                } catch (error) {
+                    payload = { message: raw };
+                }
+            }
+
+            if (!response.ok) {
+                const nestedError = payload?.error;
+                const message = payload?.detail
+                    || (typeof nestedError === 'string' ? nestedError : nestedError?.message)
+                    || payload?.message
+                    || `Ошибка сервера (${response.status})`;
+                if (response.status === 401 && authToken && !path.startsWith('/auth/login')) {
+                    logoutUser('Сессия завершена. Войдите снова.');
+                }
+                throw new ApiError(String(message), response.status, payload);
+            }
+            hideServerOffline();
+            return payload || {};
+        }
+
+        function finiteNumber(value, fallback = null) {
+            const number = Number(value);
+            return Number.isFinite(number) ? number : fallback;
+        }
+
+        function formatMoney(value, currency = 'KZT') {
+            const number = finiteNumber(value, 0);
+            const symbol = String(currency || 'KZT').toUpperCase() === 'KZT' ? '₸' : String(currency || '');
+            return `${new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(number)} ${symbol}`.trim();
+        }
+
+        function formatDateTime(value) {
+            if (!value) return '—';
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return String(value);
+            return new Intl.DateTimeFormat('ru-RU', {
+                day: '2-digit', month: '2-digit', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            }).format(date);
+        }
+
+        function setInlineMessage(id, type = '', message = '') {
+            const element = document.getElementById(id);
+            if (!element) return;
+            element.textContent = message;
+            element.className = 'inline-message' + (message ? ` show ${type}` : '');
+        }
+
+        function setButtonLoading(buttonOrId, loading, loadingText = 'Загрузка…') {
+            const button = typeof buttonOrId === 'string' ? document.getElementById(buttonOrId) : buttonOrId;
+            if (!button) return;
+            if (!button.dataset.defaultText) button.dataset.defaultText = button.textContent;
+            button.disabled = loading;
+            button.textContent = loading ? loadingText : button.dataset.defaultText;
+        }
+
+        function appendTableCell(row, value) {
+            const cell = document.createElement('td');
+            cell.textContent = value ?? '—';
+            row.appendChild(cell);
+            return cell;
+        }
+
+        function statusClass(status) {
+            const normalized = String(status || '').toUpperCase();
+            if (normalized === 'BLOCKED' || normalized === 'REJECTED') return 'status-blocked';
+            if (normalized === 'REVIEW') return 'status-review';
+            return 'status-completed';
+        }
+
+        // ============ СЧЁТ, ЛИМИТ И ИСТОРИЯ ============
+        function normalizeAccount(raw = {}) {
+            const limits = raw.limits || {};
+            const dailyLimit = finiteNumber(raw.daily_limit ?? limits.daily_limit ?? limits.daily, 0);
+            const dailySpent = finiteNumber(raw.daily_spent ?? limits.daily_spent ?? limits.spent_today, 0);
+            const explicitRemaining = finiteNumber(
+                raw.daily_remaining ?? raw.remaining_daily_limit ?? limits.daily_remaining ?? limits.remaining,
+                null
+            );
+            return {
+                id: raw.id ?? raw.account_id ?? '',
+                balance: finiteNumber(raw.balance ?? raw.available_balance, 0),
+                currency: raw.currency || 'KZT',
+                dailyLimit,
+                dailySpent,
+                dailyRemaining: explicitRemaining ?? Math.max(0, dailyLimit - dailySpent),
+                blocked: String(raw.status || '').toUpperCase() === 'BLOCKED' || raw.is_active === false,
+                blockedReason: raw.blocked_reason || '',
+                caption: raw.card_name || raw.name || raw.account_name || raw.owner_name || 'Счёт RBT'
+            };
+        }
+
+        function renderAccount() {
+            if (!accountState) return;
+            const money = formatMoney(accountState.balance, accountState.currency);
+            const accountBalance = document.getElementById('account-balance');
+            const transferBalance = document.getElementById('transfer-balance');
+            if (accountBalance) accountBalance.textContent = money;
+            if (transferBalance) transferBalance.textContent = money;
+
+            const caption = document.getElementById('account-caption');
+            if (caption) caption.textContent = accountState.caption;
+            const limitValue = document.getElementById('daily-limit-value');
+            const spentValue = document.getElementById('daily-spent-value');
+            const remainingValue = document.getElementById('daily-remaining-value');
+            const transferRemaining = document.getElementById('transfer-daily-remaining');
+            if (limitValue) limitValue.textContent = formatMoney(accountState.dailyLimit, accountState.currency);
+            if (spentValue) spentValue.textContent = formatMoney(accountState.dailySpent, accountState.currency);
+            if (remainingValue) remainingValue.textContent = formatMoney(accountState.dailyRemaining, accountState.currency);
+            if (transferRemaining) transferRemaining.textContent = formatMoney(accountState.dailyRemaining, accountState.currency);
+
+            const progress = document.getElementById('daily-limit-progress');
+            if (progress) {
+                const usedPercent = accountState.dailyLimit > 0
+                    ? Math.min(100, Math.max(0, accountState.dailySpent / accountState.dailyLimit * 100))
+                    : 0;
+                progress.style.width = `${usedPercent}%`;
+            }
+            const blockText = accountState.blocked
+                ? `🔒 Счёт заблокирован службой безопасности банка${accountState.blockedReason ? `: ${accountState.blockedReason}` : ''}. Переводы недоступны — разблокировать счёт может только администратор.`
+                : '';
+            ['account-block-banner', 'transfer-block-banner'].forEach(id => {
+                setInlineMessage(id, accountState.blocked ? 'error' : '', blockText);
+            });
+            const transferButton = document.getElementById('transfer-btn');
+            if (transferButton && !transferInFlight) transferButton.disabled = accountState.blocked;
+            const limitInput = document.getElementById('daily-limit-input');
+            if (limitInput && document.activeElement !== limitInput) limitInput.value = accountState.dailyLimit || '';
+            checkTransferAmount();
+        }
+
+        async function loadAccount() {
+            if (!authToken) return null;
+            if (accountRequest) return accountRequest;
+            setInlineMessage('account-message', 'loading', 'Обновляем данные счёта…');
+            accountRequest = apiRequest('/account')
+                .then(data => {
+                    accountState = normalizeAccount(data.account || {});
+                    renderAccount();
+                    setInlineMessage('account-message');
+                    return accountState;
+                })
+                .catch(error => {
+                    setInlineMessage('account-message', 'error', error.message);
+                    const hint = document.getElementById('balance-hint');
+                    if (hint && !accountState) {
+                        hint.textContent = 'Не удалось загрузить баланс. Итоговую проверку выполнит сервер.';
+                        hint.className = 'balance-hint warn';
+                    }
+                    throw error;
+                })
+                .finally(() => { accountRequest = null; });
+            return accountRequest;
+        }
+
+        function createTransactionRow(transaction) {
+            const item = document.createElement('li');
+            item.className = 'transaction-row';
+
+            const main = document.createElement('span');
+            main.className = 'transaction-main';
+            const title = document.createElement('span');
+            title.textContent = transaction.recipient_name || transaction.recipient_phone || transaction.description || 'Транзакция';
+            const meta = document.createElement('span');
+            meta.className = 'transaction-meta';
+            meta.textContent = `${transaction.transaction_type || transaction.type || 'TRANSFER'} · ${formatDateTime(transaction.created_at || transaction.timestamp)}`;
+            main.append(title, meta);
+
+            const side = document.createElement('span');
+            side.className = 'transaction-side';
+            const amount = document.createElement('strong');
+            const direction = String(transaction.direction || '').toUpperCase();
+            const isIncoming = direction === 'INCOMING' || direction === 'CREDIT';
+            amount.textContent = `${isIncoming ? '+' : '−'}${formatMoney(Math.abs(finiteNumber(transaction.amount, 0)), transaction.currency || accountState?.currency || 'KZT')}`;
+            if (isIncoming) amount.style.color = 'var(--success)';
+            const status = document.createElement('span');
+            const statusValue = String(transaction.status || 'COMPLETED').toUpperCase();
+            status.className = `status-badge ${statusClass(statusValue)}`;
+            status.textContent = statusValue;
+            side.append(amount, status);
+            item.append(main, side);
+            return item;
+        }
+
+        function renderTransactions(transactions) {
+            const list = document.getElementById('transaction-history');
+            if (!list) return;
+            list.replaceChildren();
+            if (!transactions.length) {
+                const empty = document.createElement('li');
+                empty.textContent = 'Операций пока нет.';
+                list.appendChild(empty);
+                return;
+            }
+            const fragment = document.createDocumentFragment();
+            transactions.slice(0, 20).forEach(transaction => fragment.appendChild(createTransactionRow(transaction)));
+            list.appendChild(fragment);
+        }
+
+        async function loadTransactions() {
+            if (!authToken) return [];
+            if (transactionsRequest) return transactionsRequest;
+            setInlineMessage('transactions-message', 'loading', 'Загружаем историю…');
+            transactionsRequest = apiRequest('/transactions?limit=20')
+                .then(data => {
+                    const transactions = Array.isArray(data.transactions) ? data.transactions : [];
+                    renderTransactions(transactions);
+                    setInlineMessage('transactions-message');
+                    return transactions;
+                })
+                .catch(error => {
+                    renderTransactions([]);
+                    setInlineMessage('transactions-message', 'error', error.message);
+                    throw error;
+                })
+                .finally(() => { transactionsRequest = null; });
+            return transactionsRequest;
+        }
+
+        async function saveDailyLimit() {
+            const input = document.getElementById('daily-limit-input');
+            const dailyLimit = finiteNumber(input?.value, null);
+            if (dailyLimit === null || dailyLimit <= 0) {
+                setInlineMessage('limit-message', 'error', 'Введите положительный суточный лимит.');
+                input?.focus();
+                return;
+            }
+            setButtonLoading('daily-limit-btn', true, 'Сохраняем…');
+            setInlineMessage('limit-message', 'loading', 'Обновляем лимит на сервере…');
+            try {
+                const data = await apiRequest('/account/limits', {
+                    method: 'PUT',
+                    body: JSON.stringify({ daily_limit: dailyLimit })
+                });
+                accountState = normalizeAccount(data.account || {});
+                renderAccount();
+                setInlineMessage('limit-message', 'success', 'Суточный лимит обновлён.');
+            } catch (error) {
+                setInlineMessage('limit-message', 'error', error.message);
+            } finally {
+                setButtonLoading('daily-limit-btn', false);
+            }
+        }
+
+        // ============ ОБОРОТ И АНОНИМИЗИРОВАННЫЕ ПОТОКИ ============
+        function setTurnoverPeriod(period) {
+            const allowed = ['7', '30', '90', 'all'];
+            turnoverPeriod = allowed.includes(String(period)) ? String(period) : '30';
+            document.querySelectorAll('.period-switch button').forEach(button => {
+                button.classList.toggle('active', button.dataset.period === turnoverPeriod);
+            });
+            loadTurnover(true).catch(() => {});
+        }
+
+        function setText(id, value) {
+            const element = document.getElementById(id);
+            if (element) element.textContent = value;
+        }
+
+        function formatSignedMoney(value, currency) {
+            const number = finiteNumber(value, 0);
+            const prefix = number > 0 ? '+' : number < 0 ? '−' : '';
+            return `${prefix}${formatMoney(Math.abs(number), currency)}`;
+        }
+
+        function breakdownColor(key) {
+            const normalized = String(key || '').toUpperCase();
+            if (['COMPLETED', 'APPROVED', 'LOW'].includes(normalized)) return 'var(--success)';
+            if (['REVIEW', 'PENDING', 'MEDIUM'].includes(normalized)) return 'var(--warning)';
+            if (['BLOCKED', 'DECLINED', 'REJECTED', 'FAILED', 'HIGH'].includes(normalized)) return 'var(--danger)';
+            return 'var(--accent-blue)';
+        }
+
+        function breakdownLabel(key) {
+            const labels = {
+                COMPLETED: 'Выполнено', APPROVED: 'Одобрено', REVIEW: 'Проверка',
+                PENDING: 'Ожидает', BLOCKED: 'Блокировано', DECLINED: 'Отклонено', REJECTED: 'Отклонено банком',
+                FAILED: 'Ошибка', LOW: 'Низкий', MEDIUM: 'Средний', HIGH: 'Высокий'
+            };
+            const normalized = String(key || '').toUpperCase();
+            return labels[normalized] || normalized || 'Другое';
+        }
+
+        function renderBreakdown(containerId, rawCounts) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.replaceChildren();
+            const entries = rawCounts && typeof rawCounts === 'object' && !Array.isArray(rawCounts)
+                ? Object.entries(rawCounts).map(([key, value]) => [key, Math.max(0, finiteNumber(value, 0))])
+                : [];
+            if (!entries.length) {
+                const empty = document.createElement('p');
+                empty.textContent = 'Нет данных';
+                container.appendChild(empty);
+                return;
+            }
+            const max = Math.max(1, ...entries.map(([, value]) => value));
+            const fragment = document.createDocumentFragment();
+            entries.forEach(([key, value]) => {
+                const row = document.createElement('div');
+                row.className = 'breakdown-row';
+                const label = document.createElement('span');
+                label.textContent = breakdownLabel(key);
+                const track = document.createElement('div');
+                track.className = 'breakdown-track';
+                const bar = document.createElement('span');
+                bar.style.width = `${value / max * 100}%`;
+                bar.style.background = breakdownColor(key);
+                track.appendChild(bar);
+                const count = document.createElement('strong');
+                count.textContent = new Intl.NumberFormat('ru-RU').format(value);
+                row.append(label, track, count);
+                fragment.appendChild(row);
+            });
+            container.appendChild(fragment);
+        }
+
+        function chartDateLabel(value) {
+            if (!value) return '—';
+            const date = new Date(`${value}T00:00:00`);
+            if (Number.isNaN(date.getTime())) return String(value);
+            return new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: '2-digit' }).format(date);
+        }
+
+        function compactMoney(value) {
+            return new Intl.NumberFormat('ru-RU', {
+                notation: 'compact',
+                maximumFractionDigits: 1
+            }).format(finiteNumber(value, 0));
+        }
+
+        function svgNode(name, attributes = {}) {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', name);
+            Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, value));
+            return node;
+        }
+
+        function renderTurnoverChart(rawDaily, currency = 'KZT') {
+            const container = document.getElementById('turnover-chart-container');
+            if (!container) return;
+            container.replaceChildren();
+            const daily = (Array.isArray(rawDaily) ? rawDaily : []).map(item => ({
+                date: item?.date,
+                incoming: Math.max(0, finiteNumber(item?.incoming ?? item?.total_incoming, 0)),
+                outgoing: Math.max(0, finiteNumber(item?.outgoing ?? item?.total_outgoing, 0))
+            }));
+            if (!daily.length) {
+                const empty = document.createElement('div');
+                empty.className = 'turnover-chart-empty';
+                empty.textContent = 'За выбранный период движений денег нет.';
+                container.appendChild(empty);
+                return;
+            }
+
+            const width = 760;
+            const height = 270;
+            const margin = { top: 18, right: 18, bottom: 36, left: 58 };
+            const plotWidth = width - margin.left - margin.right;
+            const plotHeight = height - margin.top - margin.bottom;
+            const maxValue = Math.max(1, ...daily.flatMap(item => [item.incoming, item.outgoing]));
+            const x = index => margin.left + (daily.length === 1 ? plotWidth / 2 : index / (daily.length - 1) * plotWidth);
+            const y = value => margin.top + plotHeight - value / maxValue * plotHeight;
+            const svg = svgNode('svg', {
+                class: 'turnover-chart', viewBox: `0 0 ${width} ${height}`,
+                role: 'img', 'aria-label': 'График входящих и исходящих денежных потоков'
+            });
+
+            for (let step = 0; step <= 4; step += 1) {
+                const value = maxValue * (4 - step) / 4;
+                const lineY = margin.top + plotHeight * step / 4;
+                svg.appendChild(svgNode('line', {
+                    class: 'chart-grid', x1: margin.left, y1: lineY,
+                    x2: width - margin.right, y2: lineY
+                }));
+                const label = svgNode('text', { x: margin.left - 8, y: lineY + 4, 'text-anchor': 'end' });
+                label.textContent = compactMoney(value);
+                svg.appendChild(label);
+            }
+
+            const desiredLabels = Math.min(6, daily.length);
+            const labelIndexes = new Set();
+            for (let step = 0; step < desiredLabels; step += 1) {
+                const index = desiredLabels === 1 ? 0 : Math.round(step * (daily.length - 1) / (desiredLabels - 1));
+                labelIndexes.add(index);
+            }
+            labelIndexes.forEach(index => {
+                const label = svgNode('text', {
+                    x: x(index), y: height - 12, 'text-anchor': 'middle'
+                });
+                label.textContent = chartDateLabel(daily[index].date);
+                svg.appendChild(label);
+            });
+
+            const incoming = svgNode('polyline', {
+                class: 'chart-incoming',
+                points: daily.map((item, index) => `${x(index)},${y(item.incoming)}`).join(' ')
+            });
+            const outgoing = svgNode('polyline', {
+                class: 'chart-outgoing',
+                points: daily.map((item, index) => `${x(index)},${y(item.outgoing)}`).join(' ')
+            });
+            svg.append(incoming, outgoing);
+
+            if (daily.length <= 31) {
+                daily.forEach((item, index) => {
+                    const incomingDot = svgNode('circle', {
+                        class: 'chart-dot-in', cx: x(index), cy: y(item.incoming), r: 3.5
+                    });
+                    const incomingTitle = svgNode('title');
+                    incomingTitle.textContent = `${chartDateLabel(item.date)} · входящие ${formatMoney(item.incoming, currency)}`;
+                    incomingDot.appendChild(incomingTitle);
+                    const outgoingDot = svgNode('circle', {
+                        class: 'chart-dot-out', cx: x(index), cy: y(item.outgoing), r: 3.5
+                    });
+                    const outgoingTitle = svgNode('title');
+                    outgoingTitle.textContent = `${chartDateLabel(item.date)} · исходящие ${formatMoney(item.outgoing, currency)}`;
+                    outgoingDot.appendChild(outgoingTitle);
+                    svg.append(incomingDot, outgoingDot);
+                });
+            }
+            container.appendChild(svg);
+        }
+
+        function flowDirection(rawDirection) {
+            const normalized = String(rawDirection || '').toUpperCase();
+            const incoming = ['INCOMING', 'IN', 'CREDIT'].includes(normalized);
+            return {
+                incoming,
+                label: incoming ? 'Входящий' : normalized ? 'Исходящий' : '—'
+            };
+        }
+
+        function renderTurnoverFlows(rawFlows, currency = 'KZT') {
+            const body = document.getElementById('turnover-flows-body');
+            if (!body) return;
+            body.replaceChildren();
+            const flows = Array.isArray(rawFlows) ? rawFlows : [];
+            if (!flows.length) {
+                const row = document.createElement('tr');
+                const cell = document.createElement('td');
+                cell.colSpan = 7;
+                cell.className = 'table-empty';
+                cell.textContent = 'За выбранный период транзакций нет.';
+                row.appendChild(cell);
+                body.appendChild(row);
+                return;
+            }
+
+            const fragment = document.createDocumentFragment();
+            flows.forEach(flow => {
+                const row = document.createElement('tr');
+                const idCell = appendTableCell(row, flow?.transaction_id || flow?.flow_id || '—');
+                idCell.classList.add('transaction-id-cell');
+                const fromCell = appendTableCell(row, flow?.from_wallet || '—');
+                fromCell.classList.add('wallet-id');
+                const toCell = appendTableCell(row, flow?.to_wallet || '—');
+                toCell.classList.add('wallet-id');
+
+                const direction = flowDirection(flow?.direction);
+                const statusValue = String(flow?.status || '—').toUpperCase();
+                const amount = Math.abs(finiteNumber(flow?.amount, 0));
+                const isSettled = statusValue === 'COMPLETED';
+                const settledAmount = Math.abs(finiteNumber(flow?.settled_amount, isSettled ? amount : 0));
+                const amountText = isSettled
+                    ? `${direction.incoming ? '+' : '−'}${formatMoney(settledAmount, currency)}`
+                    : `${formatMoney(0, currency)} · попытка ${formatMoney(amount, currency)}`;
+                const amountCell = appendTableCell(row, amountText);
+                amountCell.className = `flow-amount ${direction.incoming ? 'incoming' : 'outgoing'}`;
+                if (!isSettled) amountCell.title = 'Деньги не были проведены';
+                appendTableCell(row, direction.label);
+
+                const statusCell = document.createElement('td');
+                const status = document.createElement('span');
+                status.className = `status-badge ${statusClass(statusValue)}`;
+                status.textContent = statusValue;
+                statusCell.appendChild(status);
+                row.appendChild(statusCell);
+                appendTableCell(row, formatDateTime(flow?.timestamp));
+                fragment.appendChild(row);
+            });
+            body.appendChild(fragment);
+        }
+
+        function renderTurnover(data = {}) {
+            const account = data.account || {};
+            const summary = data.summary || {};
+            const currency = account.currency || 'KZT';
+            const incoming = finiteNumber(summary.total_incoming, 0);
+            const outgoing = finiteNumber(summary.total_outgoing, 0);
+            const turnover = finiteNumber(summary.turnover, incoming + outgoing);
+            const netFlow = finiteNumber(summary.net_flow, incoming - outgoing);
+            const dailyLimit = finiteNumber(account.daily_limit, 0);
+            const dailySpent = finiteNumber(account.daily_spent, 0);
+            const dailyRemaining = finiteNumber(account.daily_remaining, Math.max(0, dailyLimit - dailySpent));
+
+            setText('turnover-public-account', account.public_account_id || '—');
+            setText('turnover-incoming', formatMoney(incoming, currency));
+            setText('turnover-outgoing', formatMoney(outgoing, currency));
+            setText('turnover-net', formatSignedMoney(netFlow, currency));
+            setText('turnover-total', formatMoney(turnover, currency));
+            setText('turnover-daily-limit', formatMoney(dailyLimit, currency));
+            setText('turnover-daily-spent', formatMoney(dailySpent, currency));
+            setText('turnover-daily-remaining', formatMoney(dailyRemaining, currency));
+            setText('turnover-operation-count', new Intl.NumberFormat('ru-RU').format(finiteNumber(summary.transaction_count, 0)));
+            setText('turnover-held-review', formatMoney(summary.held_review, currency));
+            setText('turnover-blocked-amount', formatMoney(summary.blocked_amount, currency));
+
+            const netCard = document.getElementById('turnover-net-card');
+            if (netCard) {
+                netCard.classList.toggle('positive', netFlow > 0);
+                netCard.classList.toggle('negative', netFlow < 0);
+            }
+            const progress = document.getElementById('turnover-limit-progress');
+            if (progress) {
+                progress.style.width = `${dailyLimit > 0 ? Math.min(100, Math.max(0, dailySpent / dailyLimit * 100)) : 0}%`;
+            }
+            renderBreakdown('turnover-status-counts', data.status_counts);
+            renderTurnoverChart(data.daily, currency);
+            renderTurnoverFlows(data.flows, currency);
+        }
+
+        function loadTurnover(force = false) {
+            if (!authToken) return Promise.resolve(null);
+            if (turnoverRequest && !force) return turnoverRequest;
+            const requestId = ++turnoverRequestSequence;
+            const requestedPeriod = turnoverPeriod;
+            setInlineMessage('turnover-message', 'loading', 'Обновляем аналитику денежных потоков…');
+            const request = apiRequest(`/analytics/turnover?period=${encodeURIComponent(requestedPeriod)}`)
+                .then(data => {
+                    if (requestId !== turnoverRequestSequence) return data;
+                    renderTurnover(data);
+                    setInlineMessage('turnover-message');
+                    return data;
+                })
+                .catch(error => {
+                    if (requestId === turnoverRequestSequence) {
+                        setInlineMessage('turnover-message', 'error', error.message);
+                    }
+                    throw error;
+                })
+                .finally(() => {
+                    if (requestId === turnoverRequestSequence) turnoverRequest = null;
+                });
+            turnoverRequest = request;
+            return request;
+        }
+
+        // ============ ПЕРЕВОДЫ ============
+        function checkTransferAmount() {
+            const amount = finiteNumber(document.getElementById('transfer-amount')?.value, 0);
+            const hint = document.getElementById('balance-hint');
+            if (!hint) return;
+            hint.textContent = '';
+            hint.className = 'balance-hint';
+            if (amount <= 0) return;
+            if (!accountState) {
+                hint.textContent = 'Баланс ещё загружается. Окончательную проверку выполнит сервер.';
+                return;
+            }
+            if (amount > accountState.balance) {
+                hint.textContent = `⚠️ Сумма превышает доступный баланс на ${formatMoney(amount - accountState.balance, accountState.currency)}`;
+                hint.className = 'balance-hint warn';
+            } else if (accountState.dailyLimit > 0 && amount > accountState.dailyRemaining) {
+                hint.textContent = `⚠️ Сумма превышает остаток суточного лимита на ${formatMoney(amount - accountState.dailyRemaining, accountState.currency)}`;
+                hint.className = 'balance-hint warn';
+            } else {
+                hint.textContent = `✓ Предварительный остаток: ${formatMoney(accountState.balance - amount, accountState.currency)}`;
+                hint.className = 'balance-hint ok';
+            }
+        }
+
+        function setAmount(value) {
+            const input = document.getElementById('transfer-amount');
+            input.value = value;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+
+        function initPhoneMask(inputId = 'transfer-phone') {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            input.addEventListener('focus', () => {
+                if (!input.value) input.value = '+7 ';
+            });
+            input.addEventListener('input', (event) => {
+                let digits = event.target.value.replace(/\D/g, '');
+                if (digits.startsWith('7') || digits.startsWith('8')) digits = digits.substring(1);
+                digits = digits.substring(0, 10);
+                let formatted = '+7 ';
+                if (digits.length > 0) formatted += '(' + digits.substring(0, 3);
+                if (digits.length >= 3) formatted += ') ';
+                if (digits.length > 3) formatted += digits.substring(3, 6);
+                if (digits.length > 6) formatted += '-' + digits.substring(6, 8);
+                if (digits.length > 8) formatted += '-' + digits.substring(8, 10);
+                event.target.value = formatted;
+                event.target.classList.toggle('valid', digits.length === 10);
+                event.target.classList.toggle('invalid', digits.length > 0 && digits.length !== 10);
+            });
+            input.addEventListener('blur', () => {
+                const digits = input.value.replace(/\D/g, '');
+                if (digits.length <= 1) {
+                    input.value = '';
+                    input.classList.remove('valid', 'invalid');
+                }
+            });
+            input.addEventListener('keypress', event => {
+                const char = String.fromCharCode(event.which);
+                if (!/[0-9]/.test(char) && event.which !== 8 && event.which !== 0) event.preventDefault();
+            });
+            input.addEventListener('paste', event => {
+                event.preventDefault();
+                const pasted = (event.clipboardData || window.clipboardData).getData('text');
+                const digits = pasted.replace(/\D/g, '').substring(0, 11);
+                if (digits) {
+                    input.value = digits;
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            });
+        }
+
+        function isPhoneValid() {
+            const digits = document.getElementById('transfer-phone')?.value.replace(/\D/g, '') || '';
+            return digits.length === 11;
+        }
+
+        function getDeviceId() {
+            let deviceId = localStorage.getItem('rbt-device-id');
+            if (!deviceId) {
+                deviceId = window.crypto?.randomUUID?.() || `rbt-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+                localStorage.setItem('rbt-device-id', deviceId);
+            }
+            return deviceId;
+        }
+
+        function resetTransferAttempt() {
+            if (!transferInFlight) transferAttempt = { fingerprint: '', key: '' };
+        }
+
+        function transferPayload() {
+            const phoneDigits = document.getElementById('transfer-phone').value.replace(/\D/g, '');
+            return {
+                amount: finiteNumber(document.getElementById('transfer-amount').value, 0),
+                recipient_phone: `+${phoneDigits}`,
+                transaction_type: document.getElementById('transfer-type').value,
+                device_id: getDeviceId()
+            };
+        }
+
+        function getTransferIdempotencyKey(payload) {
+            const fingerprint = JSON.stringify(payload);
+            if (!transferAttempt.key || transferAttempt.fingerprint !== fingerprint) {
+                transferAttempt = {
+                    fingerprint,
+                    key: window.crypto?.randomUUID?.() || `transfer-${Date.now()}-${Math.random().toString(16).slice(2)}`
+                };
+            }
+            return transferAttempt.key;
+        }
+
+        function renderTransferResult(transaction = {}, outcome = {}) {
+            const card = document.getElementById('transfer-result-card');
+            const container = document.getElementById('transfer-result');
+            if (!card || !container) return;
+            card.hidden = false;
+            container.replaceChildren();
+            const statusValue = String(transaction.status || 'REVIEW').toUpperCase();
+            const status = document.createElement('span');
+            status.className = `status-badge ${statusClass(statusValue)}`;
+            status.textContent = statusValue;
+            const title = document.createElement('p');
+            title.style.marginTop = '12px';
+            title.style.fontWeight = '600';
+            title.style.color = 'var(--text)';
+            title.textContent = `Операция ${transaction.id || transaction.transaction_id || ''}`.trim();
+            const meta = document.createElement('p');
+            meta.textContent = `${formatMoney(transaction.amount, transaction.currency || accountState?.currency || 'KZT')} · ${formatDateTime(transaction.created_at || transaction.timestamp)}`;
+            container.append(status, title, meta);
+
+            // Оценка модели и причины видны только службе безопасности в админ-панели.
+            if (outcome.message && statusValue !== 'COMPLETED') {
+                const note = document.createElement('p');
+                note.style.marginTop = '12px';
+                note.style.fontWeight = '600';
+                note.textContent = outcome.message;
+                container.appendChild(note);
+            }
+        }
+
+        async function doTransfer() {
+            if (transferInFlight) return;
+            const phoneInput = document.getElementById('transfer-phone');
+            const amountInput = document.getElementById('transfer-amount');
+            const amount = finiteNumber(amountInput.value, 0);
+            setInlineMessage('transfer-message');
+
+            if (!isPhoneValid()) {
+                phoneInput.classList.add('invalid');
+                phoneInput.focus();
+                setInlineMessage('transfer-message', 'error', 'Введите корректный номер телефона в формате +7 (___) ___-__-__.');
+                return;
+            }
+            if (amount <= 0) {
+                amountInput.focus();
+                setInlineMessage('transfer-message', 'error', 'Введите положительную сумму перевода.');
+                return;
+            }
+
+            const payload = transferPayload();
+            const idempotencyKey = getTransferIdempotencyKey(payload);
+            transferInFlight = true;
+            setButtonLoading('transfer-btn', true, 'Проверяем…');
+            setInlineMessage('transfer-message', 'loading', 'Проверяем баланс, лимиты и безопасность операции…');
+            try {
+                const data = await apiRequest('/transfers', {
+                    method: 'POST',
+                    headers: { 'Idempotency-Key': idempotencyKey },
+                    body: JSON.stringify(payload)
+                });
+                const transaction = data.transaction || {};
+                const status = String(transaction.status || '').toUpperCase();
+                if (data.account) {
+                    accountState = normalizeAccount(data.account);
+                    renderAccount();
+                } else {
+                    loadAccount().catch(() => {});
+                }
+                renderTransferResult(transaction, data.outcome || {});
+
+                const messageType = status === 'COMPLETED' ? 'success' : status === 'BLOCKED' ? 'error' : 'warning';
+                const accountFrozen = Boolean(data.outcome?.account_blocked);
+                const message = status === 'COMPLETED'
+                    ? 'Перевод выполнен и записан в историю.'
+                    : accountFrozen
+                        ? 'Перевод отменён, счёт временно заблокирован. Обратитесь в службу безопасности банка.'
+                        : status === 'BLOCKED'
+                            ? 'Операция отклонена службой безопасности банка.'
+                            : 'Операция направлена на проверку. Деньги не списаны — после решения банка перевод будет проведён или отменён.';
+                setInlineMessage('transfer-message', messageType, message);
+                transferAttempt = { fingerprint: '', key: '' };
+                if (status === 'COMPLETED' || status === 'REVIEW') {
+                    amountInput.value = '';
+                    phoneInput.value = '';
+                    phoneInput.classList.remove('valid', 'invalid');
+                    document.getElementById('balance-hint').textContent = '';
+                }
+                loadTransactions().catch(() => {});
+            } catch (error) {
+                if (error.status >= 400 && error.status < 500) transferAttempt = { fingerprint: '', key: '' };
+                if (error.payload?.error?.code === 'ACCOUNT_BLOCKED') loadAccount().catch(() => {});
+                setInlineMessage('transfer-message', 'error', error.message);
+            } finally {
+                transferInFlight = false;
+                setButtonLoading('transfer-btn', false);
+                if (accountState?.blocked) document.getElementById('transfer-btn').disabled = true;
+            }
+        }
+
+        async function refreshBalance(button) {
+            button?.classList.add('spin');
+            try {
+                await loadAccount();
+            } catch (error) {
+                // Ошибка уже показана рядом с данными счёта.
+            } finally {
+                setTimeout(() => button?.classList.remove('spin'), 400);
+            }
+        }
+
+        function updateBalanceUI() {
+            renderAccount();
+        }
+    </script>
+
+</body>
+</html>

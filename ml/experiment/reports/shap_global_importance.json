@@ -1,0 +1,128 @@
+{
+  "status": "created",
+  "model_name": "lightgbm",
+  "sample_rows": 500,
+  "importance": [
+    {
+      "feature": "V4",
+      "mean_absolute_shap": 0.5616427105788978
+    },
+    {
+      "feature": "V14",
+      "mean_absolute_shap": 0.4079213352330639
+    },
+    {
+      "feature": "V8",
+      "mean_absolute_shap": 0.3288887447522506
+    },
+    {
+      "feature": "V12",
+      "mean_absolute_shap": 0.2013877781408206
+    },
+    {
+      "feature": "V15",
+      "mean_absolute_shap": 0.1946280177311689
+    },
+    {
+      "feature": "V11",
+      "mean_absolute_shap": 0.16458316518233992
+    },
+    {
+      "feature": "V3",
+      "mean_absolute_shap": 0.1613002141482409
+    },
+    {
+      "feature": "V1",
+      "mean_absolute_shap": 0.16128345678797665
+    },
+    {
+      "feature": "V22",
+      "mean_absolute_shap": 0.14692334085034028
+    },
+    {
+      "feature": "V28",
+      "mean_absolute_shap": 0.11731898266658074
+    },
+    {
+      "feature": "V7",
+      "mean_absolute_shap": 0.09988456716410472
+    },
+    {
+      "feature": "V16",
+      "mean_absolute_shap": 0.09968988302865481
+    },
+    {
+      "feature": "Amount",
+      "mean_absolute_shap": 0.08839559783367457
+    },
+    {
+      "feature": "V26",
+      "mean_absolute_shap": 0.08829079015538341
+    },
+    {
+      "feature": "V18",
+      "mean_absolute_shap": 0.08521235629374134
+    },
+    {
+      "feature": "V20",
+      "mean_absolute_shap": 0.08285393734827094
+    },
+    {
+      "feature": "V6",
+      "mean_absolute_shap": 0.08123935757429472
+    },
+    {
+      "feature": "V10",
+      "mean_absolute_shap": 0.07710449733877185
+    },
+    {
+      "feature": "Time",
+      "mean_absolute_shap": 0.07218486760330224
+    },
+    {
+      "feature": "V13",
+      "mean_absolute_shap": 0.07191658260773065
+    },
+    {
+      "feature": "V5",
+      "mean_absolute_shap": 0.07158558358055184
+    },
+    {
+      "feature": "V17",
+      "mean_absolute_shap": 0.0676863426591861
+    },
+    {
+      "feature": "V19",
+      "mean_absolute_shap": 0.06712738095831702
+    },
+    {
+      "feature": "V21",
+      "mean_absolute_shap": 0.06618938935338077
+    },
+    {
+      "feature": "V24",
+      "mean_absolute_shap": 0.06076993972197378
+    },
+    {
+      "feature": "V25",
+      "mean_absolute_shap": 0.05995033542377677
+    },
+    {
+      "feature": "V2",
+      "mean_absolute_shap": 0.05835424099692356
+    },
+    {
+      "feature": "V27",
+      "mean_absolute_shap": 0.05516052793774077
+    },
+    {
+      "feature": "V9",
+      "mean_absolute_shap": 0.05477585593983206
+    },
+    {
+      "feature": "V23",
+      "mean_absolute_shap": 0.050557486856390436
+    }
+  ],
+  "interpretation_warning": "V1-V28 are anonymized PCA components; SHAP can rank them but cannot turn them into business concepts such as recipient or device risk."
+}

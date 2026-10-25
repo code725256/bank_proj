@@ -1,0 +1,592 @@
+{
+  "generated_at": "2026-10-25T05:31:28+05:00",
+  "behavior_model": "models/behavior_fraud_model.joblib",
+  "ulb_risk_bands": {
+    "model_name": "lightgbm",
+    "threshold": 0.972810707457118,
+    "test_rows": 56746,
+    "test_fraud": 95,
+    "bands": {
+      "LOW": {
+        "rows": 56657,
+        "fraud": 19,
+        "precision": 0.0003
+      },
+      "MEDIUM": {
+        "rows": 8,
+        "fraud": 1,
+        "precision": 0.125
+      },
+      "HIGH": {
+        "rows": 81,
+        "fraud": 75,
+        "precision": 0.9259
+      }
+    },
+    "flagged": {
+      "high": {
+        "flagged": 81,
+        "true_positive": 75,
+        "false_positive": 6,
+        "precision": 0.9259,
+        "recall": 0.7895
+      },
+      "medium_or_high": {
+        "flagged": 89,
+        "true_positive": 76,
+        "false_positive": 13,
+        "precision": 0.8539,
+        "recall": 0.8
+      },
+      "model_threshold": {
+        "flagged": 71,
+        "true_positive": 70,
+        "false_positive": 1,
+        "precision": 0.9859,
+        "recall": 0.7368
+      }
+    },
+    "detected_example": {
+      "probability": 0.9999,
+      "score": 100,
+      "level": "HIGH",
+      "decision": "SUSPICIOUS TRANSACTION",
+      "amount": 0.0,
+      "top_shap": [
+        {
+          "feature": "V14",
+          "value": -9.861,
+          "shap": 6.4933
+        },
+        {
+          "feature": "V4",
+          "value": 5.62,
+          "shap": 3.2897
+        },
+        {
+          "feature": "V12",
+          "value": -4.504,
+          "shap": 2.7343
+        },
+        {
+          "feature": "V10",
+          "value": -4.231,
+          "shap": 2.4826
+        },
+        {
+          "feature": "V3",
+          "value": -5.535,
+          "shap": 1.1131
+        }
+      ]
+    },
+    "missed_example": {
+      "probability": 0.9376,
+      "score": 94,
+      "level": "HIGH",
+      "decision": "SUSPICIOUS TRANSACTION",
+      "amount": 19.04,
+      "top_shap": [
+        {
+          "feature": "V14",
+          "value": -3.432,
+          "shap": 4.1358
+        },
+        {
+          "feature": "V4",
+          "value": 2.287,
+          "shap": 2.6126
+        },
+        {
+          "feature": "V12",
+          "value": -2.317,
+          "shap": 2.2231
+        },
+        {
+          "feature": "V11",
+          "value": 2.79,
+          "shap": 1.1387
+        },
+        {
+          "feature": "V16",
+          "value": -3.294,
+          "shap": 0.6191
+        }
+      ]
+    }
+  },
+  "batch_1000": {
+    "csv": "data/batch_1000_synthetic_labelled.csv",
+    "summary": {
+      "analyzed": 1000,
+      "high": 33,
+      "invalid": 0,
+      "low": 959,
+      "medium": 8,
+      "received": 1000
+    },
+    "errors": [],
+    "fraud_in_file": 50,
+    "high": {
+      "flagged": 33,
+      "true_positive": 33,
+      "false_positive": 0,
+      "precision": 1.0,
+      "recall": 0.66
+    },
+    "medium_or_high": {
+      "flagged": 41,
+      "true_positive": 37,
+      "false_positive": 4,
+      "precision": 0.9024,
+      "recall": 0.74
+    },
+    "precision_at_top": {
+      "10": 1.0,
+      "20": 1.0,
+      "50": 0.82,
+      "100": 0.42
+    },
+    "flagged_by_scheme": {
+      "account_takeover": {
+        "rows": 8,
+        "flagged": 8
+      },
+      "structuring": {
+        "rows": 8,
+        "flagged": 5
+      },
+      "mule_transit": {
+        "rows": 6,
+        "flagged": 6
+      },
+      "social_engineering": {
+        "rows": 15,
+        "flagged": 13
+      },
+      "velocity": {
+        "rows": 4,
+        "flagged": 4
+      },
+      "collector_payment": {
+        "rows": 2,
+        "flagged": 1
+      },
+      "legitimate": {
+        "rows": 957,
+        "flagged": 4
+      }
+    },
+    "top10": [
+      {
+        "transaction_id": "tx-0045",
+        "risk_score": 100,
+        "risk_level": "HIGH",
+        "is_fraud": 1,
+        "scheme": "account_takeover",
+        "factors": [
+          "Недавние неуспешные попытки",
+          "Крупная сумма новым получателям за сутки",
+          "Отклонение суммы от обычного поведения клиента"
+        ]
+      },
+      {
+        "transaction_id": "tx-0225",
+        "risk_score": 100,
+        "risk_level": "HIGH",
+        "is_fraud": 1,
+        "scheme": "structuring",
+        "factors": [
+          "Повторяющиеся похожие суммы за сутки (дробление)",
+          "Большой объём операций за текущие сутки",
+          "Нетипично большая сумма операции"
+        ]
+      },
+      {
+        "transaction_id": "tx-0237",
+        "risk_score": 100,
+        "risk_level": "HIGH",
+        "is_fraud": 1,
+        "scheme": "account_takeover",
+        "factors": [
+          "Крупная сумма новым получателям за сутки",
+          "Отклонение суммы от обычного поведения клиента",
+          "Перевод значительной доли баланса"
+        ]
+      },
+      {
+        "transaction_id": "tx-0257",
+        "risk_score": 100,
+        "risk_level": "HIGH",
+        "is_fraud": 1,
+        "scheme": "mule_transit",
+        "factors": [
+          "Полученные деньги сразу уходят дальше (транзит)",
+          "Отклонение суммы от обычного поведения клиента",
+          "Новый получатель"
+        ]
+      },
+      {
+        "transaction_id": "tx-0293",
+        "risk_score": 100,
+        "risk_level": "HIGH",
+        "is_fraud": 1,
+        "scheme": "social_engineering",
+        "factors": [
+          "Крупная сумма новым получателям за сутки",
+          "Отклонение суммы от обычного поведения клиента",
+          "Новый получатель"
+        ]
+      },
+      {
+        "transaction_id": "tx-0511",
+        "risk_score": 100,
+        "risk_level": "HIGH",
+        "is_fraud": 1,
+        "scheme": "mule_transit",
+        "factors": [
+          "Отклонение суммы от обычного поведения клиента",
+          "Полученные деньги сразу уходят дальше (транзит)",
+          "Крупная сумма новым получателям за сутки"
+        ]
+      },
+      {
+        "transaction_id": "tx-0591",
+        "risk_score": 100,
+        "risk_level": "HIGH",
+        "is_fraud": 1,
+        "scheme": "social_engineering",
+        "factors": [
+          "Крупная сумма новым получателям за сутки",
+          "Отклонение суммы от обычного поведения клиента",
+          "Новый получатель"
+        ]
+      },
+      {
+        "transaction_id": "tx-0630",
+        "risk_score": 100,
+        "risk_level": "HIGH",
+        "is_fraud": 1,
+        "scheme": "account_takeover",
+        "factors": [
+          "Крупная сумма новым получателям за сутки",
+          "Перевод значительной доли баланса",
+          "Необычное время совершения платежа"
+        ]
+      },
+      {
+        "transaction_id": "tx-0744",
+        "risk_score": 100,
+        "risk_level": "HIGH",
+        "is_fraud": 1,
+        "scheme": "mule_transit",
+        "factors": [
+          "Отклонение суммы от обычного поведения клиента",
+          "Полученные деньги сразу уходят дальше (транзит)",
+          "Новый получатель"
+        ]
+      },
+      {
+        "transaction_id": "tx-0749",
+        "risk_score": 100,
+        "risk_level": "HIGH",
+        "is_fraud": 1,
+        "scheme": "social_engineering",
+        "factors": [
+          "Крупная сумма новым получателям за сутки",
+          "Отклонение суммы от обычного поведения клиента",
+          "Новый получатель"
+        ]
+      }
+    ]
+  },
+  "lab_scenarios": {
+    "normal": {
+      "title": "Обычный клиент",
+      "expected": "Оба перевода проходят (COMPLETED) — контрольный пример без ложной тревоги.",
+      "steps": [
+        {
+          "note": "Перевод знакомому",
+          "amount": 2000,
+          "status": "COMPLETED",
+          "risk_score": 1,
+          "risk_level": "LOW",
+          "rules": [],
+          "account_blocked": false
+        },
+        {
+          "note": "Ещё один перевод",
+          "amount": 1500,
+          "status": "COMPLETED",
+          "risk_score": 0,
+          "risk_level": "LOW",
+          "rules": [],
+          "account_blocked": false
+        }
+      ]
+    },
+    "structuring": {
+      "title": "Дробление суммы",
+      "expected": "Первые две части проходят, третья уходит на проверку (STRUCTURING).",
+      "steps": [
+        {
+          "note": "Часть 1 из 3",
+          "amount": 18000,
+          "status": "COMPLETED",
+          "risk_score": 4,
+          "risk_level": "LOW",
+          "rules": [],
+          "account_blocked": false
+        },
+        {
+          "note": "Часть 2 из 3",
+          "amount": 18000,
+          "status": "COMPLETED",
+          "risk_score": 1,
+          "risk_level": "LOW",
+          "rules": [],
+          "account_blocked": false
+        },
+        {
+          "note": "Часть 3 из 3",
+          "amount": 14000,
+          "status": "REVIEW",
+          "risk_score": 8,
+          "risk_level": "LOW",
+          "rules": [
+            "STRUCTURING"
+          ],
+          "account_blocked": false
+        }
+      ]
+    },
+    "fan_in": {
+      "title": "Счёт-сборщик",
+      "expected": "С 4-го отправителя переводы задерживаются (FAN_IN); в «Схемах» — сборщик и общее устройство.",
+      "steps": [
+        {
+          "note": "Отправитель 1",
+          "amount": 3000,
+          "status": "COMPLETED",
+          "risk_score": 4,
+          "risk_level": "LOW",
+          "rules": [],
+          "account_blocked": false
+        },
+        {
+          "note": "Отправитель 2",
+          "amount": 3000,
+          "status": "COMPLETED",
+          "risk_score": 5,
+          "risk_level": "LOW",
+          "rules": [],
+          "account_blocked": false
+        },
+        {
+          "note": "Отправитель 3",
+          "amount": 3000,
+          "status": "COMPLETED",
+          "risk_score": 6,
+          "risk_level": "LOW",
+          "rules": [],
+          "account_blocked": false
+        },
+        {
+          "note": "Отправитель 4",
+          "amount": 3000,
+          "status": "REVIEW",
+          "risk_score": 32,
+          "risk_level": "MEDIUM",
+          "rules": [
+            "FAN_IN"
+          ],
+          "account_blocked": false
+        },
+        {
+          "note": "Отправитель 5",
+          "amount": 3000,
+          "status": "REVIEW",
+          "risk_score": 43,
+          "risk_level": "MEDIUM",
+          "rules": [
+            "FAN_IN"
+          ],
+          "account_blocked": false
+        }
+      ]
+    },
+    "transit": {
+      "title": "Транзит через дропа",
+      "expected": "Пересылка задерживается (PASS_THROUGH); в «Схемах» — цепочка A → B → C.",
+      "steps": [
+        {
+          "note": "Деньги приходят дропу",
+          "amount": 25000,
+          "status": "COMPLETED",
+          "risk_score": 2,
+          "risk_level": "LOW",
+          "rules": [],
+          "account_blocked": false
+        },
+        {
+          "note": "Дроп сразу пересылает дальше",
+          "amount": 22000,
+          "status": "REVIEW",
+          "risk_score": 63,
+          "risk_level": "MEDIUM",
+          "rules": [
+            "PASS_THROUGH"
+          ],
+          "account_blocked": false
+        }
+      ]
+    },
+    "velocity": {
+      "title": "Серия переводов",
+      "expected": "5-й перевод блокируется, счёт замораживается (VELOCITY).",
+      "steps": [
+        {
+          "note": "Перевод 1 из 5",
+          "amount": 1000,
+          "status": "COMPLETED",
+          "risk_score": 2,
+          "risk_level": "LOW",
+          "rules": [],
+          "account_blocked": false
+        },
+        {
+          "note": "Перевод 2 из 5",
+          "amount": 1000,
+          "status": "COMPLETED",
+          "risk_score": 0,
+          "risk_level": "LOW",
+          "rules": [],
+          "account_blocked": false
+        },
+        {
+          "note": "Перевод 3 из 5",
+          "amount": 1000,
+          "status": "COMPLETED",
+          "risk_score": 3,
+          "risk_level": "LOW",
+          "rules": [],
+          "account_blocked": false
+        },
+        {
+          "note": "Перевод 4 из 5",
+          "amount": 1000,
+          "status": "COMPLETED",
+          "risk_score": 22,
+          "risk_level": "LOW",
+          "rules": [],
+          "account_blocked": false
+        },
+        {
+          "note": "Перевод 5 из 5",
+          "amount": 1000,
+          "status": "BLOCKED",
+          "risk_score": 18,
+          "risk_level": "LOW",
+          "rules": [
+            "VELOCITY"
+          ],
+          "account_blocked": true
+        }
+      ]
+    },
+    "fan_out": {
+      "title": "Рассылка по многим счетам",
+      "expected": "4-й перевод блокируется, счёт замораживается (FAN_OUT).",
+      "steps": [
+        {
+          "note": "Получатель 1",
+          "amount": 500,
+          "status": "COMPLETED",
+          "risk_score": 3,
+          "risk_level": "LOW",
+          "rules": [],
+          "account_blocked": false
+        },
+        {
+          "note": "Получатель 2",
+          "amount": 500,
+          "status": "COMPLETED",
+          "risk_score": 1,
+          "risk_level": "LOW",
+          "rules": [],
+          "account_blocked": false
+        },
+        {
+          "note": "Получатель 3",
+          "amount": 500,
+          "status": "COMPLETED",
+          "risk_score": 6,
+          "risk_level": "LOW",
+          "rules": [],
+          "account_blocked": false
+        },
+        {
+          "note": "Получатель 4",
+          "amount": 500,
+          "status": "BLOCKED",
+          "risk_score": 50,
+          "risk_level": "MEDIUM",
+          "rules": [
+            "FAN_OUT"
+          ],
+          "account_blocked": true
+        }
+      ]
+    },
+    "new_recipient": {
+      "title": "«Переведите на безопасный счёт»",
+      "expected": "Перевод уходит на проверку банком (NEW_RECIPIENT), деньги не списаны.",
+      "steps": [
+        {
+          "note": "Перевод на «безопасный счёт»",
+          "amount": 35000,
+          "status": "REVIEW",
+          "risk_score": 41,
+          "risk_level": "MEDIUM",
+          "rules": [
+            "NEW_RECIPIENT"
+          ],
+          "account_blocked": false
+        }
+      ]
+    }
+  },
+  "escalation": {
+    "note": "Auto-blocking disabled; scores are the model's own reaction as the scheme grows.",
+    "velocity_scores_1000_each": [
+      1,
+      0,
+      2,
+      21,
+      17,
+      96,
+      98,
+      98,
+      98,
+      100,
+      100,
+      100
+    ],
+    "fan_in_scores_3000_from_new_senders": [
+      4,
+      5,
+      6,
+      32,
+      43,
+      43,
+      95,
+      95,
+      95,
+      95
+    ],
+    "rule_thresholds": {
+      "velocity_block_at_transfer": 5,
+      "fan_in_review_from_sender": 4
+    }
+  }
+}
