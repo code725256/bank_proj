@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 ML_ROOT = Path(__file__).resolve().parents[1]
-PROJECT_ROOT = ML_ROOT.parent
+PROJECT_ROOT = ML_ROOT.parents[1]
 SCENARIO_DIR = ML_ROOT / "data" / "scenarios"
 FEATURES = ["Time", *[f"V{i}" for i in range(1, 29)], "Amount"]
 BANK_FIELDS = ["transaction_id", "client_id", "sender_account", "recipient_account",
@@ -13,9 +13,8 @@ BANK_FIELDS = ["transaction_id", "client_id", "sender_account", "recipient_accou
                "is_new_recipient", "is_new_device", "Class", "scenario", "ground_truth",
                "is_legal_outlier", "is_coordinated_pattern", "sequence_id"]
 SOURCE_CANDIDATES = [PROJECT_ROOT / "base" / "creditcard.csv",
-                     ML_ROOT / "test" / "data" / "raw" / "creditcard.csv"]
-MODEL_CANDIDATES = [ML_ROOT / "test" / "models" / "logistic_regression.joblib",
-                    PROJECT_ROOT / "base" / "models" / "logistic_regression.joblib"]
+                     PROJECT_ROOT / "ml" / "test" / "data" / "raw" / "creditcard.csv"]
+MODEL_CANDIDATES = [PROJECT_ROOT / "ml" / "test" / "models" / "logistic_regression.joblib"]
 
 
 def find_source(explicit=None):

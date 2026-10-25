@@ -57,7 +57,7 @@ def score_scenario(data, model=None):
     result["final_risk_score"] = (result["existing_model_risk"] + result["behavior_risk"]
                                   + result["velocity_risk"] + result["recipient_concentration_risk"]).clip(upper=100)
     result["risk_level"] = result["final_risk_score"].map(
-        lambda score: "HIGH" if score >= 70 else "MEDIUM" if score >= 25 else "LOW")
+        lambda score: "HIGH" if score >= 71 else "MEDIUM" if score >= 31 else "LOW")
     result["decision"] = result["risk_level"].map(
         {"LOW": "NORMAL", "MEDIUM": "REVIEW REQUIRED", "HIGH": "SUSPICIOUS - REVIEW"})
     return result

@@ -1,5 +1,7 @@
 """Train and evaluate a Logistic Regression pipeline on a stratified holdout."""
+import argparse
 import json
+from pathlib import Path
 
 import joblib
 from sklearn.linear_model import LogisticRegression
@@ -13,7 +15,10 @@ from common import MODEL_PATH, ROOT, load_data, run_cli
 
 
 def main():
-    data = load_data()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", help="Optional path to existing creditcard.csv")
+    args = parser.parse_args()
+    data = load_data(Path(args.source)) if args.source else load_data()
     X = data.drop(columns="Class")
     y = data["Class"]
     counts = y.value_counts()

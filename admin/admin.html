@@ -1,0 +1,2730 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <title>RBT Control — администрирование банка</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy-950: #06142f;
+            --navy-900: #0a214d;
+            --navy-800: #0a2a6b;
+            --blue-600: #1a4fb8;
+            --blue-500: #2970e6;
+            --blue-100: #eaf1ff;
+            --blue-50: #f5f8ff;
+            --gold: #c9a24b;
+            --canvas: #f4f6fb;
+            --surface: #ffffff;
+            --surface-soft: #f8faff;
+            --text: #182033;
+            --muted: #687189;
+            --line: #e4e8f0;
+            --success: #138a4a;
+            --success-bg: #e9f8ef;
+            --warning: #b86800;
+            --warning-bg: #fff4de;
+            --danger: #c52b36;
+            --danger-bg: #fff0f1;
+            --shadow: 0 18px 45px rgba(16, 38, 83, 0.09);
+            --shadow-soft: 0 7px 24px rgba(16, 38, 83, 0.06);
+        }
+
+        * { box-sizing: border-box; }
+
+        html { min-width: 320px; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--canvas);
+            color: var(--text);
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button, input, select { font: inherit; }
+        button { cursor: pointer; }
+        [hidden] { display: none !important; }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Login */
+        .login-screen {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: minmax(320px, 0.9fr) minmax(440px, 1.1fr);
+            background: var(--surface);
+        }
+
+        .login-brand {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: clamp(32px, 6vw, 76px);
+            color: white;
+            background:
+                radial-gradient(circle at 10% 15%, rgba(78, 139, 255, 0.35), transparent 35%),
+                radial-gradient(circle at 90% 90%, rgba(201, 162, 75, 0.23), transparent 30%),
+                linear-gradient(145deg, var(--navy-950), var(--navy-800));
+        }
+
+        .login-brand::before,
+        .login-brand::after {
+            content: "";
+            position: absolute;
+            border: 1px solid rgba(255,255,255,.11);
+            border-radius: 50%;
+        }
+
+        .login-brand::before { width: 440px; height: 440px; right: -230px; top: -90px; }
+        .login-brand::after { width: 310px; height: 310px; right: -80px; bottom: -160px; }
+
+        .brand-lockup { position: relative; z-index: 1; display: flex; align-items: center; gap: 15px; }
+        .brand-lockup img { width: auto; height: 72px; object-fit: contain; filter: brightness(0) invert(1); }
+        .brand-divider { width: 1px; height: 38px; background: rgba(255,255,255,.26); }
+        .brand-product { font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .86; }
+
+        .login-copy { position: relative; z-index: 1; max-width: 590px; margin: auto 0; padding: 60px 0; }
+        .login-kicker { color: #9fc2ff; font-size: 13px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+        .login-copy h1 { margin: 20px 0 18px; font-size: clamp(36px, 4vw, 62px); line-height: 1.05; letter-spacing: -.045em; }
+        .login-copy p { margin: 0; max-width: 500px; color: rgba(255,255,255,.7); font-size: 17px; line-height: 1.7; }
+        .privacy-note { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; color: rgba(255,255,255,.66); font-size: 13px; }
+
+        .login-form-side { display: grid; place-items: center; padding: 34px; background: var(--surface-soft); }
+        .login-card { width: min(430px, 100%); padding: 42px; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); box-shadow: var(--shadow); }
+        .login-card h2 { margin: 0 0 9px; font-size: 28px; letter-spacing: -.025em; }
+        .login-card > p { margin: 0 0 30px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+        .field { display: grid; gap: 8px; margin-bottom: 18px; }
+        .field label { color: #384158; font-size: 13px; font-weight: 650; }
+        .control {
+            width: 100%;
+            height: 48px;
+            padding: 0 14px;
+            border: 1px solid #d8deea;
+            border-radius: 12px;
+            outline: none;
+            background: var(--surface);
+            color: var(--text);
+            transition: border-color .15s, box-shadow .15s;
+        }
+        .control:focus { border-color: var(--blue-500); box-shadow: 0 0 0 4px rgba(41,112,230,.12); }
+        .control::placeholder { color: #a0a8b8; }
+        .password-wrap { position: relative; }
+        .password-wrap .control { padding-right: 50px; }
+        .password-toggle { position: absolute; top: 5px; right: 6px; width: 38px; height: 38px; border: 0; border-radius: 9px; color: var(--muted); background: transparent; }
+        .password-toggle:hover { background: var(--blue-50); color: var(--blue-600); }
+        .primary-button, .secondary-button, .danger-button, .ghost-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 42px;
+            border-radius: 11px;
+            padding: 0 17px;
+            border: 1px solid transparent;
+            font-weight: 700;
+            font-size: 14px;
+            transition: transform .15s, background .15s, border-color .15s, opacity .15s;
+        }
+        .primary-button { color: white; background: var(--navy-800); box-shadow: 0 8px 18px rgba(10,42,107,.18); }
+        .primary-button:hover { background: var(--navy-900); transform: translateY(-1px); }
+        .secondary-button { color: var(--blue-600); border-color: #cfdaf0; background: var(--surface); }
+        .secondary-button:hover { border-color: var(--blue-500); background: var(--blue-50); }
+        .danger-button { color: var(--danger); border-color: #f3cbd0; background: var(--danger-bg); }
+        .danger-button:hover { background: #ffe4e7; }
+        .ghost-button { color: var(--muted); border-color: var(--line); background: transparent; }
+        .ghost-button:hover { color: var(--text); background: var(--surface-soft); }
+        .primary-button:disabled, .secondary-button:disabled, .danger-button:disabled, .ghost-button:disabled { cursor: not-allowed; opacity: .55; transform: none; }
+        .login-submit { width: 100%; min-height: 49px; margin-top: 5px; }
+        .form-error { min-height: 22px; margin: -4px 0 13px; color: var(--danger); font-size: 13px; line-height: 1.5; }
+        .security-hint { display: flex; align-items: flex-start; gap: 9px; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.55; }
+
+        /* Admin shell */
+        .admin-shell { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+        .sidebar {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            padding: 26px 18px;
+            color: white;
+            background: linear-gradient(180deg, var(--navy-950), #071b43 66%, #0b2b65);
+            display: flex;
+            flex-direction: column;
+            z-index: 20;
+        }
+        .sidebar-logo { padding: 0 10px 30px; display: flex; align-items: center; gap: 12px; }
+        .sidebar-logo img { width: auto; height: 56px; object-fit: contain; filter: brightness(0) invert(1); }
+        .sidebar-product { padding-left: 12px; border-left: 1px solid rgba(255,255,255,.22); font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: #aac6f4; }
+        .nav-label { margin: 12px 12px 10px; color: #7994bf; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+        .nav-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 13px;
+            border: 0;
+            border-radius: 11px;
+            color: rgba(255,255,255,.66);
+            background: transparent;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .nav-item.active { color: white; background: rgba(91,146,244,.18); box-shadow: inset 3px 0 0 #73a5ff; }
+        .nav-item svg { width: 19px; height: 19px; }
+        .sidebar-spacer { flex: 1; }
+        .server-card { padding: 14px; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; background: rgba(255,255,255,.055); }
+        .server-state { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,.85); font-size: 12px; font-weight: 600; }
+        .state-dot { width: 8px; height: 8px; border-radius: 50%; background: #39d27d; box-shadow: 0 0 0 4px rgba(57,210,125,.13); }
+        .server-card small { display: block; margin: 7px 0 0 16px; color: #8ca7d0; font-size: 10px; }
+
+        .main-column { min-width: 0; }
+        .topbar {
+            height: 74px;
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            border-bottom: 1px solid var(--line);
+            background: rgba(255,255,255,.92);
+            backdrop-filter: blur(14px);
+            position: sticky;
+            top: 0;
+            z-index: 15;
+        }
+        .mobile-menu { display: none; width: 40px; height: 40px; padding: 0; border: 1px solid var(--line); border-radius: 10px; color: var(--text); background: var(--surface); }
+        .topbar-title { min-width: 0; }
+        .topbar-title strong { display: block; font-size: 16px; }
+        .topbar-title span { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+        .topbar-actions { display: flex; align-items: center; gap: 12px; }
+        .refresh-button { width: 40px; height: 40px; padding: 0; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); background: var(--surface); display: grid; place-items: center; }
+        .refresh-button:hover { color: var(--blue-600); border-color: #cdd9ed; }
+        .refresh-button.spinning svg { animation: spin .7s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .admin-chip { display: flex; align-items: center; gap: 10px; padding: 5px 5px 5px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+        .admin-name { max-width: 155px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 650; }
+        .avatar { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; color: white; background: linear-gradient(145deg, var(--blue-500), var(--navy-800)); font-size: 12px; font-weight: 800; }
+        .logout-button { border: 0; padding: 5px; color: var(--muted); background: transparent; }
+        .logout-button:hover { color: var(--danger); }
+
+        .content { max-width: 1550px; margin: 0 auto; padding: 30px; }
+        .page-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; margin-bottom: 23px; }
+        .page-heading h1 { margin: 0; font-size: 28px; letter-spacing: -.035em; }
+        .page-heading p { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
+        .period-box { display: flex; align-items: center; gap: 9px; }
+        .period-box label { color: var(--muted); font-size: 12px; font-weight: 650; }
+        .period-select { height: 39px; min-width: 130px; padding: 0 34px 0 12px; border: 1px solid var(--line); border-radius: 10px; outline: none; color: var(--text); background: var(--surface); }
+        .period-select:focus { border-color: var(--blue-500); box-shadow: 0 0 0 3px rgba(41,112,230,.1); }
+
+        .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }
+        .metric-card { min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: 17px; background: var(--surface); box-shadow: var(--shadow-soft); }
+        .metric-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .metric-label { color: var(--muted); font-size: 12px; font-weight: 650; }
+        .metric-icon { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; color: var(--blue-600); background: var(--blue-100); }
+        .metric-icon.green { color: var(--success); background: var(--success-bg); }
+        .metric-icon.gold { color: var(--warning); background: var(--warning-bg); }
+        .metric-icon.red { color: var(--danger); background: var(--danger-bg); }
+        .metric-value { margin-top: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(21px, 2vw, 27px); font-weight: 800; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+        .metric-foot { margin-top: 7px; color: var(--muted); font-size: 11px; }
+
+        .insight-row { display: grid; grid-template-columns: 1.35fr .65fr; gap: 15px; margin-top: 15px; }
+        .panel { border: 1px solid var(--line); border-radius: 17px; background: var(--surface); box-shadow: var(--shadow-soft); }
+        .panel-head { min-height: 62px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 15px; border-bottom: 1px solid var(--line); }
+        .panel-title { font-size: 14px; font-weight: 750; }
+        .panel-subtitle { color: var(--muted); font-size: 11px; }
+        .money-flow { padding: 22px 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .flow-item { position: relative; padding-left: 15px; }
+        .flow-item::before { content: ""; position: absolute; top: 2px; bottom: 2px; left: 0; width: 3px; border-radius: 3px; background: var(--blue-500); }
+        .flow-item.in::before { background: var(--success); }
+        .flow-item.out::before { background: var(--warning); }
+        .flow-label { color: var(--muted); font-size: 11px; }
+        .flow-value { margin-top: 6px; font-size: 18px; font-weight: 750; font-variant-numeric: tabular-nums; }
+        .risk-panel-body { padding: 21px 20px; }
+        .risk-line { display: flex; justify-content: space-between; gap: 16px; color: var(--muted); font-size: 12px; }
+        .risk-line strong { color: var(--text); }
+        .risk-track { height: 9px; margin: 12px 0 16px; overflow: hidden; display: flex; border-radius: 99px; background: #edf0f5; }
+        .risk-segment-low { background: #2bb66b; }
+        .risk-segment-medium { background: #e8a52b; }
+        .risk-segment-high { background: #db4450; }
+        .risk-legend { display: flex; gap: 15px; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 10px; }
+        .legend-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+        .users-panel { margin-top: 15px; overflow: hidden; }
+        .supply-panel { margin-top: 15px; scroll-margin-top: 90px; }
+        .supply-grid { padding: 22px 20px 6px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        .flow-item.treasury::before { background: var(--gold); }
+        .flow-item.held::before { background: var(--muted); }
+        .supply-meter { padding: 12px 20px 20px; }
+        .supply-track { display: flex; height: 10px; overflow: hidden; border-radius: 99px; background: #eef0f5; }
+        .supply-track span { height: 100%; transition: width .4s ease; }
+        .supply-clients { background: var(--blue-500); }
+        .supply-treasury { background: var(--gold); }
+        .supply-caption { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; color: var(--muted); font-size: 11px; }
+        .supply-body { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); border-top: 1px solid var(--line); }
+        .supply-body > div { padding: 20px; min-width: 0; }
+        .supply-body > div + div { border-left: 1px solid var(--line); }
+        .supply-body h3 { margin: 0 0 5px; font-size: 13px; }
+        .supply-body p { margin: 0 0 14px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+        .supply-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .supply-form .field { margin: 0; }
+        .supply-form .wide { grid-column: 1 / -1; }
+        .supply-log { list-style: none; margin: 0; padding: 0; max-height: 250px; overflow-y: auto; }
+        .supply-log li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+        .supply-log li:last-child { border-bottom: 0; }
+        .supply-log small { display: block; color: var(--muted); font-size: 10px; margin-top: 2px; }
+        .supply-log strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .supply-log .plus { color: var(--success); }
+        .supply-log .minus { color: var(--danger); }
+        .status-history { margin-top: 14px; max-height: 180px; }
+        .users-toolbar { padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 15px; border-bottom: 1px solid var(--line); }
+        .search-control { position: relative; width: min(380px, 100%); }
+        .search-control svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+        .search-control input { width: 100%; height: 42px; padding: 0 14px 0 40px; border: 1px solid var(--line); border-radius: 11px; outline: none; color: var(--text); background: var(--surface-soft); }
+        .search-control input:focus { border-color: var(--blue-500); box-shadow: 0 0 0 3px rgba(41,112,230,.1); background: var(--surface); }
+        .result-count { color: var(--muted); font-size: 12px; white-space: nowrap; }
+        /* relative: keeps absolutely positioned .sr-only labels inside the scroll box */
+        .table-wrap { position: relative; overflow-x: auto; }
+        table { width: 100%; min-width: 1120px; border-collapse: collapse; }
+        th { padding: 12px 15px; color: #737c91; background: #fafbfe; border-bottom: 1px solid var(--line); text-align: left; font-size: 10px; font-weight: 800; letter-spacing: .055em; text-transform: uppercase; white-space: nowrap; }
+        td { padding: 15px; border-bottom: 1px solid #edf0f5; color: #343d52; font-size: 12px; vertical-align: middle; }
+        tbody tr { transition: background .12s; }
+        tbody tr:hover { background: #f8faff; }
+        tbody tr:last-child td { border-bottom: 0; }
+        .account-id { color: var(--navy-800); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; font-weight: 750; letter-spacing: .01em; }
+        .money-cell { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+        .money-cell.positive { color: var(--success); }
+        .money-cell.negative { color: var(--danger); }
+        .limit-cell { min-width: 150px; }
+        .limit-numbers { display: flex; justify-content: space-between; gap: 7px; font-size: 10px; color: var(--muted); }
+        .limit-track { height: 5px; margin-top: 7px; overflow: hidden; border-radius: 99px; background: #e9edf4; }
+        .limit-fill { height: 100%; border-radius: inherit; background: var(--blue-500); }
+        .limit-fill.warn { background: var(--warning); }
+        .limit-fill.danger { background: var(--danger); }
+        .badge { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 8px; border-radius: 99px; font-size: 10px; font-weight: 750; white-space: nowrap; }
+        .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        .badge.active, .badge.low { color: var(--success); background: var(--success-bg); }
+        .badge.blocked, .badge.high { color: var(--danger); background: var(--danger-bg); }
+        .badge.medium, .badge.review { color: var(--warning); background: var(--warning-bg); }
+        .badge.unknown { color: var(--muted); background: #eef0f5; }
+        .row-action { min-width: 35px; height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--blue-600); background: var(--surface); font-size: 11px; font-weight: 700; }
+        .row-action:hover { border-color: var(--blue-500); background: var(--blue-50); }
+        .empty-state { padding: 50px 20px; text-align: center; color: var(--muted); }
+        .empty-icon { width: 52px; height: 52px; margin: 0 auto 13px; display: grid; place-items: center; border-radius: 15px; color: var(--blue-600); background: var(--blue-100); }
+        .empty-state strong { display: block; color: var(--text); font-size: 14px; }
+        .empty-state span { display: block; margin-top: 6px; font-size: 12px; }
+        .table-skeleton td { padding: 18px 15px; }
+        .skeleton { height: 12px; border-radius: 6px; background: linear-gradient(90deg, #edf0f5 20%, #f7f8fb 45%, #edf0f5 70%); background-size: 240% 100%; animation: shimmer 1.2s infinite linear; }
+        @keyframes shimmer { to { background-position: -240% 0; } }
+
+        /* Details dialog */
+        dialog { padding: 0; border: 0; color: var(--text); background: transparent; }
+        dialog::backdrop { background: rgba(6,20,47,.52); backdrop-filter: blur(3px); }
+        .modal-card { width: min(690px, calc(100vw - 28px)); max-height: calc(100vh - 34px); overflow-y: auto; border: 1px solid var(--line); border-radius: 21px; background: var(--surface); box-shadow: 0 24px 70px rgba(3,16,43,.27); }
+        .modal-head { position: sticky; top: 0; z-index: 2; padding: 21px 24px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); background: var(--surface); }
+        .modal-head h2 { margin: 0 0 6px; font-size: 19px; }
+        .modal-public-id { color: var(--navy-800); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; font-weight: 700; }
+        .modal-close { width: 35px; height: 35px; border: 1px solid var(--line); border-radius: 9px; color: var(--muted); background: var(--surface); }
+        .modal-close:hover { color: var(--danger); background: var(--danger-bg); }
+        .modal-body { padding: 23px 24px; }
+        .account-state-line { margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+        .modal-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
+        .modal-metric { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); }
+        .modal-metric span { display: block; color: var(--muted); font-size: 10px; }
+        .modal-metric strong { display: block; margin-top: 6px; overflow: hidden; text-overflow: ellipsis; font-size: 14px; font-variant-numeric: tabular-nums; }
+        .modal-section { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--line); }
+        .modal-section h3 { margin: 0 0 5px; font-size: 14px; }
+        .modal-section > p { margin: 0 0 16px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+        .limit-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+        .limit-form .field { margin: 0; }
+        .limit-hint { margin-top: 7px; color: var(--muted); font-size: 10px; }
+        .status-action { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+        .status-copy strong { display: block; font-size: 13px; }
+        .status-copy span { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+
+        /* System messages */
+        .offline-banner {
+            position: fixed;
+            top: 18px;
+            left: 50%;
+            z-index: 200;
+            width: min(540px, calc(100% - 28px));
+            transform: translate(-50%, -150%);
+            opacity: 0;
+            padding: 13px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid #f2c7cb;
+            border-radius: 14px;
+            color: #8f1f29;
+            background: rgba(255,246,247,.97);
+            box-shadow: 0 14px 36px rgba(86,21,28,.17);
+            transition: transform .25s, opacity .25s;
+        }
+        .offline-banner.show { transform: translate(-50%, 0); opacity: 1; }
+        .offline-emoji { width: 36px; height: 36px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 10px; background: #ffe4e7; font-size: 18px; }
+        .offline-copy { min-width: 0; flex: 1; }
+        .offline-copy strong { display: block; font-size: 13px; }
+        .offline-copy span { display: block; margin-top: 2px; color: #ae5961; font-size: 10px; }
+        .offline-retry { min-height: 34px; padding: 0 12px; border: 1px solid #efb9bf; border-radius: 9px; color: #9c2933; background: white; font-size: 11px; font-weight: 750; }
+        .toast-region { position: fixed; right: 20px; bottom: 20px; z-index: 220; display: grid; gap: 9px; width: min(370px, calc(100% - 40px)); }
+        .toast { padding: 13px 15px; display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); animation: toast-in .2s ease both; }
+        .toast.success { border-color: #bfe5ce; }
+        .toast.error { border-color: #f1c2c7; }
+        .toast-dot { width: 8px; height: 8px; margin-top: 5px; flex: 0 0 auto; border-radius: 50%; background: var(--blue-500); }
+        .toast.success .toast-dot { background: var(--success); }
+        .toast.error .toast-dot { background: var(--danger); }
+        .toast-text { color: var(--text); font-size: 12px; line-height: 1.5; }
+        @keyframes toast-in { from { transform: translateY(9px); opacity: 0; } }
+
+        /* Antifraud center */
+        .nav-count { margin-left: auto; min-width: 22px; height: 20px; padding: 0 6px; display: inline-grid; place-items: center; border-radius: 99px; color: white; background: #db4450; font-size: 10px; font-weight: 800; }
+        .af-panel { margin-top: 15px; overflow: hidden; scroll-margin-top: 90px; }
+        .af-panel table, .compact-table { min-width: 860px; }
+        .metrics-table th, .metrics-table td { padding: 12px 8px; font-variant-numeric: tabular-nums; }
+        .metrics-table th:first-child, .metrics-table td:first-child { padding-left: 18px; }
+        .metrics-table th:last-child, .metrics-table td:last-child { padding-right: 18px; }
+        .panel-note { padding: 12px 20px; color: var(--muted); font-size: 11px; line-height: 1.6; border-bottom: 1px solid var(--line); background: var(--surface-soft); }
+        .rule-list { display: flex; flex-wrap: wrap; gap: 5px; }
+        .rule-chip { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 7px; color: var(--navy-800); background: var(--blue-100); font-size: 10px; font-weight: 750; white-space: nowrap; }
+        .rule-chip.hot { color: var(--danger); background: var(--danger-bg); }
+        .reason-text { max-width: 380px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+        .reason-text div + div { margin-top: 3px; }
+        .decision-buttons { display: flex; gap: 6px; }
+        .decision-buttons button { min-height: 32px; padding: 0 11px; font-size: 11px; }
+        .chain-list { list-style: none; margin: 0; padding: 4px 20px 16px; }
+        .chain-list li { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+        .chain-list li:last-child { border-bottom: 0; }
+        .chain-list small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+        .chain-path { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; font-weight: 700; color: var(--navy-800); word-break: break-all; }
+        .af-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 15px; margin-top: 15px; scroll-margin-top: 90px; }
+        .af-two .panel { margin: 0; }
+        .panel-body { padding: 20px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .form-grid .field { margin: 0; }
+        .form-grid .wide { grid-column: 1 / -1; }
+        .check-line { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12px; color: #384158; }
+        .check-line label { display: flex; align-items: center; gap: 7px; }
+        .field-hint { color: var(--muted); font-size: 10px; }
+        .result-empty { padding: 50px 20px; text-align: center; color: var(--muted); font-size: 12px; }
+        .score-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+        .score-big { font-size: 40px; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+        .score-big small { font-size: 16px; color: var(--muted); font-weight: 650; }
+        .score-meta { margin-top: 4px; color: var(--muted); font-size: 12px; }
+        .factor-rows { margin-top: 18px; display: grid; gap: 11px; }
+        .factor-row { display: grid; grid-template-columns: minmax(0, 1fr) 110px 56px; gap: 10px; align-items: center; font-size: 12px; }
+        .factor-row small { display: block; color: var(--muted); font-size: 10px; margin-top: 2px; }
+        .factor-bar { height: 7px; border-radius: 99px; background: #edf0f5; overflow: hidden; }
+        .factor-bar span { display: block; height: 100%; border-radius: inherit; background: #db4450; }
+        .factor-bar span.down { background: #2bb66b; }
+        .factor-impact { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 11px; }
+        .batch-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+        .batch-toolbar .field { margin: 0; min-width: 220px; }
+        .batch-summary { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+        .batch-more { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+        .batch-more span { margin-right: auto; }
+        .rank-cell { color: var(--muted); font-variant-numeric: tabular-nums; width: 36px; }
+        .system-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .system-tile { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+        .system-tile strong { display: block; color: var(--navy-800); font-size: 22px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+        .system-tile span { display: block; margin-top: 4px; color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+        .system-title { margin: 0 0 10px; color: var(--text); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+        @media (max-width: 760px) { .system-tiles { grid-template-columns: 1fr; } }
+        .link-button { color: var(--blue-600); font-size: 12px; font-weight: 700; text-decoration: none; }
+        .link-button:hover { text-decoration: underline; }
+        .importance-list { display: grid; gap: 9px; }
+        .importance-row { display: grid; grid-template-columns: minmax(0, 1fr) 140px 52px; gap: 10px; align-items: center; font-size: 11px; }
+        .importance-row .factor-bar span { background: var(--blue-500); }
+        .research-note { margin: 0; padding: 14px 16px; border-radius: 12px; background: var(--blue-50); color: #2c3650; font-size: 12px; line-height: 1.65; }
+        .best-row td { background: #f3fbf6; font-weight: 650; }
+
+        /* Test lab */
+        .clock-chip { cursor: pointer; border: 0; }
+        .clock-display { font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+        .clock-meta { margin-top: 6px; color: var(--muted); font-size: 12px; }
+        .clock-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+        .clock-buttons button { min-height: 38px; font-size: 12px; }
+        .clock-note { margin-top: 16px; }
+        .scenario-grid { display: grid; gap: 10px; }
+        .scenario-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface-soft); }
+        .scenario-card strong { display: block; font-size: 13px; }
+        .scenario-card p { margin: 4px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+        .scenario-card p.expected { color: #2c3650; }
+        .scenario-card button { flex: 0 0 auto; min-height: 36px; font-size: 12px; }
+        .run-card { border-top: 1px solid var(--line); }
+        .run-card:first-child { border-top: 0; }
+        .run-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; padding: 16px 20px 6px; }
+        .run-head strong { font-size: 14px; }
+        .run-head small { color: var(--muted); font-size: 11px; }
+        .run-expected { padding: 0 20px 10px; color: var(--muted); font-size: 12px; }
+        .run-accounts { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 0 20px 12px; font-size: 11px; color: var(--muted); }
+        .lab-result { margin-top: 16px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); font-size: 12px; }
+        .lab-result .rule-list { margin: 8px 0; }
+
+        @media (max-width: 1180px) {
+            .af-two { grid-template-columns: minmax(0, 1fr); }
+            .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .insight-row { grid-template-columns: 1fr; }
+            .supply-grid { grid-template-columns: repeat(2, 1fr); }
+            .supply-body { grid-template-columns: 1fr; }
+            .supply-body > div + div { border-left: 0; border-top: 1px solid var(--line); }
+        }
+
+        @media (max-width: 820px) {
+            .login-screen { grid-template-columns: 1fr; }
+            .login-brand { min-height: 280px; padding: 28px; }
+            .login-copy { padding: 40px 0 28px; }
+            .login-copy h1 { font-size: 36px; }
+            .login-copy p { font-size: 14px; }
+            .privacy-note { display: none; }
+            .login-form-side { padding: 24px 18px 40px; }
+            .login-card { padding: 28px; }
+
+            .admin-shell { display: block; }
+            .sidebar { position: fixed; left: 0; top: 0; width: 248px; transform: translateX(-105%); transition: transform .22s; box-shadow: 18px 0 45px rgba(3,16,43,.25); }
+            .sidebar.open { transform: translateX(0); }
+            .mobile-menu { display: grid; place-items: center; }
+            .topbar { height: 66px; padding: 0 16px; }
+            .topbar-title span { display: none; }
+            .admin-name { display: none; }
+            .content { padding: 22px 16px; }
+            .page-heading { align-items: flex-start; flex-direction: column; }
+            .period-box { width: 100%; justify-content: space-between; }
+            .period-select { flex: 1; }
+            .users-toolbar { align-items: flex-start; flex-direction: column; }
+            .search-control { width: 100%; }
+            .money-flow { grid-template-columns: 1fr; gap: 16px; }
+        }
+
+        @media (max-width: 560px) {
+            .summary-grid { grid-template-columns: 1fr; }
+            .metric-card { padding: 17px; }
+            .modal-metrics { grid-template-columns: repeat(2, 1fr); }
+            .limit-form { grid-template-columns: 1fr; }
+            .form-grid { grid-template-columns: 1fr; }
+            .factor-row { grid-template-columns: minmax(0, 1fr) 70px 48px; }
+            .importance-row { grid-template-columns: minmax(0, 1fr) 80px 44px; }
+            .status-action { align-items: flex-start; flex-direction: column; }
+            .status-action button { width: 100%; }
+            .login-card { padding: 24px 20px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="offline-banner" id="offlineBanner" role="alert" aria-live="assertive" aria-hidden="true">
+        <div class="offline-emoji" aria-hidden="true">😔</div>
+        <div class="offline-copy">
+            <strong>Админ-сервис временно недоступен 😔</strong>
+            <span>Проверьте, что отдельный сервер администратора запущен на порту 8001.</span>
+        </div>
+        <button class="offline-retry" id="offlineRetry" type="button">Повторить</button>
+    </aside>
+
+    <section class="login-screen" id="loginScreen">
+        <div class="login-brand">
+            <div class="brand-lockup">
+                <img src="../site/logo.png" alt="RBT Bank">
+                <div class="brand-divider"></div>
+                <div class="brand-product">Control</div>
+            </div>
+            <div class="login-copy">
+                <div class="login-kicker">Административный контур</div>
+                <h1>Банк под контролем.<br>В реальном времени.</h1>
+                <p>Лимиты, состояние счетов, антифрод-контроль и обезличенная аналитика движения средств в одной защищённой панели.</p>
+            </div>
+            <div class="privacy-note">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+                В интерфейсе используются только публичные номера счетов RBTW_
+            </div>
+        </div>
+        <div class="login-form-side">
+            <form class="login-card" id="loginForm" autocomplete="on">
+                <h2>Вход администратора</h2>
+                <p>Используйте учётную запись административного сервера.</p>
+                <div class="field">
+                    <label for="username">Логин</label>
+                    <input class="control" id="username" name="username" type="text" autocomplete="username" placeholder="admin" required>
+                </div>
+                <div class="field">
+                    <label for="password">Пароль</label>
+                    <div class="password-wrap">
+                        <input class="control" id="password" name="password" type="password" autocomplete="current-password" placeholder="Введите пароль" required>
+                        <button class="password-toggle" id="passwordToggle" type="button" aria-label="Показать пароль">◉</button>
+                    </div>
+                </div>
+                <div class="form-error" id="loginError" role="alert"></div>
+                <button class="primary-button login-submit" id="loginSubmit" type="submit">Войти в RBT Control</button>
+                <div class="security-hint">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                    Токен сессии хранится только до закрытия этой вкладки браузера.
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <div class="admin-shell" id="adminShell" hidden>
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <img src="../site/logo.png" alt="RBT Bank">
+                <div class="sidebar-product">Control</div>
+            </div>
+            <div class="nav-label">Управление</div>
+            <button class="nav-item active" type="button" data-view="overview">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Обзор банка
+            </button>
+            <button class="nav-item" type="button" id="supplyNav" data-view="overview" data-target="supplyPanel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+                Денежная масса
+            </button>
+            <div class="nav-label" style="margin-top:22px">Безопасность</div>
+            <button class="nav-item" type="button" data-view="antifraud">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M12 8v4M12 16h.01"/></svg>
+                Антифрод-центр
+                <span class="nav-count" id="reviewCount" hidden>0</span>
+            </button>
+            <button class="nav-item" type="button" data-view="antifraud" data-target="schemesPanel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7.3 11 16.7 6M7.3 13l9.4 5"/></svg>
+                Схемы дробления
+            </button>
+            <button class="nav-item" type="button" data-view="antifraud" data-target="analyzerPanel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>
+                Анализ и модели
+            </button>
+            <div class="nav-label" style="margin-top:22px" id="labNavLabel">Тестирование</div>
+            <button class="nav-item" type="button" data-view="lab" id="labNav">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7 15h10"/></svg>
+                Тест-лаборатория
+            </button>
+            <div class="sidebar-spacer"></div>
+            <div class="server-card">
+                <div class="server-state"><span class="state-dot" id="serverDot"></span><span id="serverLabel">Админ-сервер подключён</span></div>
+                <small>127.0.0.1:8001</small>
+            </div>
+        </aside>
+
+        <main class="main-column">
+            <header class="topbar">
+                <div style="display:flex;align-items:center;gap:12px;min-width:0">
+                    <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Открыть меню">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                    <div class="topbar-title">
+                        <strong>RBT Bank · Администрирование</strong>
+                        <span id="lastUpdated">Подключение к серверу…</span>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <button class="badge review clock-chip" id="clockChip" type="button" title="Время банка сдвинуто в тест-лаборатории — нажмите, чтобы открыть" hidden>Тестовое время</button>
+                    <button class="refresh-button" id="refreshButton" type="button" aria-label="Обновить данные" title="Обновить данные">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M20 6v5h-5"/><path d="M4 18v-5h5"/><path d="M5.7 9a7 7 0 0 1 11.5-2.5L20 9M4 15l2.8 2.5A7 7 0 0 0 18.3 15"/></svg>
+                    </button>
+                    <div class="admin-chip">
+                        <span class="admin-name" id="adminName">Администратор</span>
+                        <span class="avatar" id="adminAvatar">A</span>
+                        <button class="logout-button" id="logoutButton" type="button" aria-label="Выйти" title="Выйти">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content" id="viewOverview">
+                <div class="page-heading">
+                    <div>
+                        <h1>Обзор банка</h1>
+                        <p>Обезличенная статистика счетов и движения средств</p>
+                    </div>
+                    <div class="period-box">
+                        <label for="periodSelect">Период анализа</label>
+                        <select class="period-select" id="periodSelect">
+                            <option value="7">7 дней</option>
+                            <option value="30" selected>30 дней</option>
+                            <option value="90">90 дней</option>
+                            <option value="all">Всё время</option>
+                        </select>
+                    </div>
+                </div>
+
+                <section class="summary-grid" aria-label="Сводные показатели">
+                    <article class="metric-card">
+                        <div class="metric-top"><span class="metric-label">Пользователей банка</span><span class="metric-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div>
+                        <div class="metric-value" id="metricUsers">—</div>
+                        <div class="metric-foot" id="metricUsersFoot">Активные счета: —</div>
+                    </article>
+                    <article class="metric-card">
+                        <div class="metric-top"><span class="metric-label">Средства на счетах</span><span class="metric-icon green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M16 13h4M2 10h20"/></svg></span></div>
+                        <div class="metric-value" id="metricBalance">—</div>
+                        <div class="metric-foot">Суммарный доступный баланс</div>
+                    </article>
+                    <article class="metric-card">
+                        <div class="metric-top"><span class="metric-label">Оборот за период</span><span class="metric-icon gold"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span></div>
+                        <div class="metric-value" id="metricTurnover">—</div>
+                        <div class="metric-foot" id="metricTransactions">Операций: —</div>
+                    </article>
+                    <article class="metric-card">
+                        <div class="metric-top"><span class="metric-label">Высокий риск</span><span class="metric-icon red"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.3 2.9 1.8 17a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 2.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></span></div>
+                        <div class="metric-value" id="metricRisk">—</div>
+                        <div class="metric-foot" id="metricBlocked">Заблокировано счетов: —</div>
+                    </article>
+                </section>
+
+                <section class="insight-row">
+                    <article class="panel">
+                        <div class="panel-head"><div><div class="panel-title">Движение средств</div><div class="panel-subtitle">Фактически завершённые операции</div></div></div>
+                        <div class="money-flow">
+                            <div class="flow-item in"><div class="flow-label">Входящие</div><div class="flow-value" id="flowIncoming">—</div></div>
+                            <div class="flow-item out"><div class="flow-label">Исходящие</div><div class="flow-value" id="flowOutgoing">—</div></div>
+                            <div class="flow-item"><div class="flow-label">Чистый поток</div><div class="flow-value" id="flowNet">—</div></div>
+                        </div>
+                    </article>
+                    <article class="panel">
+                        <div class="panel-head"><div><div class="panel-title">Распределение риска</div><div class="panel-subtitle">По операциям за период</div></div></div>
+                        <div class="risk-panel-body">
+                            <div class="risk-line"><span>Всего оценено</span><strong id="riskTotal">—</strong></div>
+                            <div class="risk-track" aria-label="Распределение рисков">
+                                <span class="risk-segment-low" id="riskLowBar" style="width:0"></span>
+                                <span class="risk-segment-medium" id="riskMediumBar" style="width:0"></span>
+                                <span class="risk-segment-high" id="riskHighBar" style="width:0"></span>
+                            </div>
+                            <div class="risk-legend">
+                                <span class="legend-item"><i class="legend-dot" style="background:#2bb66b"></i><span id="riskLowLabel">Низкий: —</span></span>
+                                <span class="legend-item"><i class="legend-dot" style="background:#e8a52b"></i><span id="riskMediumLabel">Средний: —</span></span>
+                                <span class="legend-item"><i class="legend-dot" style="background:#db4450"></i><span id="riskHighLabel">Высокий: —</span></span>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+
+                <section class="panel supply-panel" id="supplyPanel" aria-labelledby="supplyTitle">
+                    <div class="panel-head">
+                        <div><div class="panel-title" id="supplyTitle">Денежная масса банка</div><div class="panel-subtitle">Сколько денег выпущено и где они сейчас находятся</div></div>
+                        <span class="badge unknown" id="supplyCheck">Проверка…</span>
+                    </div>
+                    <div class="supply-grid">
+                        <div class="flow-item"><div class="flow-label">Всего выпущено</div><div class="flow-value" id="supplyTotal">—</div></div>
+                        <div class="flow-item treasury"><div class="flow-label">Свободно в казне</div><div class="flow-value" id="supplyTreasury">—</div></div>
+                        <div class="flow-item in"><div class="flow-label">На счетах клиентов</div><div class="flow-value" id="supplyCirculating">—</div></div>
+                        <div class="flow-item held"><div class="flow-label">Ожидает проверки</div><div class="flow-value" id="supplyHeld">—</div></div>
+                    </div>
+                    <div class="supply-meter">
+                        <div class="supply-track" aria-hidden="true">
+                            <span class="supply-clients" id="supplyClientsBar" style="width:0"></span>
+                            <span class="supply-treasury" id="supplyTreasuryBar" style="width:0"></span>
+                        </div>
+                        <div class="supply-caption"><span id="supplyPercent">У клиентов: —</span><span id="supplyLargest">Крупнейший счёт: —</span></div>
+                    </div>
+                    <div class="supply-body">
+                        <div>
+                            <h3>Изменить денежную массу</h3>
+                            <p>Выпуск добавляет деньги в казну. Изъять можно только свободный остаток казны — деньги клиентов не затрагиваются.</p>
+                            <form class="supply-form" id="supplyForm">
+                                <div class="field">
+                                    <label for="supplyKind">Операция</label>
+                                    <select class="control" id="supplyKind">
+                                        <option value="ISSUE">Выпустить в казну</option>
+                                        <option value="WITHDRAW">Изъять из казны</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="supplyAmount">Сумма, ₸</label>
+                                    <input class="control" id="supplyAmount" type="number" min="1" step="1" inputmode="numeric" required>
+                                </div>
+                                <div class="field wide">
+                                    <label for="supplyNote">Комментарий</label>
+                                    <input class="control" id="supplyNote" type="text" maxlength="200" placeholder="Основание операции">
+                                </div>
+                                <button class="primary-button wide" id="supplySubmit" type="submit">Провести операцию</button>
+                            </form>
+                        </div>
+                        <div>
+                            <h3>Журнал денег</h3>
+                            <p>Выпуски, изъятия и начисления из казны на счета клиентов.</p>
+                            <ul class="supply-log" id="supplyLog"><li><span>Загрузка…</span></li></ul>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel users-panel">
+                    <div class="panel-head"><div><div class="panel-title">Счета пользователей</div><div class="panel-subtitle">Без имён, телефонов и внутренних идентификаторов</div></div></div>
+                    <div class="users-toolbar">
+                        <div class="search-control">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                            <label class="sr-only" for="userSearch">Поиск по публичному номеру счёта</label>
+                            <input id="userSearch" type="search" autocomplete="off" placeholder="Поиск по RBTW_…">
+                        </div>
+                        <span class="result-count" id="resultCount">Загрузка счетов…</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Публичный счёт</th>
+                                    <th>Статус</th>
+                                    <th>Баланс</th>
+                                    <th>Дневной лимит</th>
+                                    <th>Входящие</th>
+                                    <th>Исходящие</th>
+                                    <th>Оборот</th>
+                                    <th>Риск</th>
+                                    <th><span class="sr-only">Действия</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersBody"></tbody>
+                        </table>
+                        <div class="empty-state" id="emptyState" hidden>
+                            <div class="empty-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></div>
+                            <strong>Счета не найдены</strong>
+                            <span>Проверьте публичный номер RBTW_ или очистите поиск.</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="content" id="viewAntifraud" hidden>
+                <div class="page-heading">
+                    <div>
+                        <h1>Антифрод-центр</h1>
+                        <p>Ручная проверка, схемы дробления и транзита, анализ операций и метрики моделей</p>
+                    </div>
+                    <div class="period-box">
+                        <label for="afPeriodSelect">Период анализа</label>
+                        <select class="period-select" id="afPeriodSelect">
+                            <option value="7">7 дней</option>
+                            <option value="30" selected>30 дней</option>
+                            <option value="90">90 дней</option>
+                            <option value="all">Всё время</option>
+                        </select>
+                    </div>
+                </div>
+
+                <section class="summary-grid" aria-label="Показатели антифрода">
+                    <article class="metric-card">
+                        <div class="metric-top"><span class="metric-label">Ждут решения</span><span class="metric-icon gold"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div>
+                        <div class="metric-value" id="afInReview">—</div>
+                        <div class="metric-foot" id="afHeld">Задержано: —</div>
+                    </article>
+                    <article class="metric-card">
+                        <div class="metric-top"><span class="metric-label">Заблокировано операций</span><span class="metric-icon red"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg></span></div>
+                        <div class="metric-value" id="afBlocked">—</div>
+                        <div class="metric-foot" id="afRejected">Отклонено после проверки: —</div>
+                    </article>
+                    <article class="metric-card">
+                        <div class="metric-top"><span class="metric-label">Высокий риск модели</span><span class="metric-icon red"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.3 2.9 1.8 17a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 2.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></span></div>
+                        <div class="metric-value" id="afHigh">—</div>
+                        <div class="metric-foot">Risk Score 71–100 за период</div>
+                    </article>
+                    <article class="metric-card">
+                        <div class="metric-top"><span class="metric-label">Подозрительные счета</span><span class="metric-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7.3 11 16.7 6M7.3 13l9.4 5"/></svg></span></div>
+                        <div class="metric-value" id="afSchemes">—</div>
+                        <div class="metric-foot" id="afFrozen">Заморожено антифродом: —</div>
+                    </article>
+                </section>
+
+                <section class="panel af-panel" id="reviewPanel">
+                    <div class="panel-head">
+                        <div><div class="panel-title">Очередь ручной проверки</div><div class="panel-subtitle">Деньги не списаны, пока вы не примете решение</div></div>
+                        <span class="result-count" id="reviewSummary">—</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Время</th><th>Отправитель</th><th>Получатель</th><th>Сумма</th><th>Риск</th><th>Почему задержана</th><th>Решение</th></tr></thead>
+                            <tbody id="reviewBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="panel af-panel" id="schemesPanel">
+                    <div class="panel-head">
+                        <div><div class="panel-title">Схемы дробления и транзита</div><div class="panel-subtitle">Анализ всего графа переводов, а не одной операции</div></div>
+                        <span class="result-count" id="schemesSummary">—</span>
+                    </div>
+                    <div class="panel-note" id="schemesThresholds">Пороги загружаются…</div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Счёт</th><th>Статус</th><th>Признаки</th><th>Что обнаружено</th><th>Оценка</th><th><span class="sr-only">Действия</span></th></tr></thead>
+                            <tbody id="schemesBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="panel-head" style="border-top:1px solid var(--line)"><div><div class="panel-title">Транзитные цепочки A → B → C</div><div class="panel-subtitle">Деньги пришли на счёт и быстро ушли дальше</div></div></div>
+                    <ul class="chain-list" id="chainList"></ul>
+                </section>
+
+                <section class="panel af-panel" id="suspiciousPanel">
+                    <div class="panel-head">
+                        <div><div class="panel-title">Журнал подозрительных операций</div><div class="panel-subtitle">MEDIUM/HIGH риск, задержанные, заблокированные и рассмотренные операции</div></div>
+                        <div style="display:flex;align-items:center;gap:14px">
+                            <span class="result-count" id="suspiciousSummary">—</span>
+                            <button class="secondary-button" id="labelsButton" type="button" title="Решения «Провести/Отклонить» как размеченные данные для переобучения модели">Скачать разметку CSV</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Время</th><th>Откуда → куда</th><th>Сумма</th><th>Статус</th><th>Риск</th><th>Причины</th><th>Кто решил</th></tr></thead>
+                            <tbody id="suspiciousBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <div class="af-two" id="analyzerPanel">
+                    <section class="panel">
+                        <div class="panel-head"><div><div class="panel-title">Transaction Analyzer</div><div class="panel-subtitle">Ручная проверка операции моделью с объяснением SHAP</div></div></div>
+                        <form class="panel-body form-grid" id="analyzerForm">
+                            <div class="field"><label for="anAmount">Сумма, ₸</label><input class="control" id="anAmount" type="number" min="0.01" step="0.01" placeholder="850000" required></div>
+                            <div class="field"><label for="anTime">Дата и время</label><input class="control" id="anTime" type="datetime-local" required></div>
+                            <div class="field"><label for="anSimilar">Похожих сумм за сутки</label><input class="control" id="anSimilar" type="number" min="0" step="1" placeholder="авто"><span class="field-hint">2 и больше — признак дробления</span></div>
+                            <div class="field"><label for="anAccount">Счёт клиента (необязательно)</label><input class="control" id="anAccount" type="text" placeholder="RBTW_…" autocomplete="off"><span class="field-hint">С номером счёта модель учтёт его реальную историю</span></div>
+                            <div class="field"><label for="anDistance">Расстояние от обычного места, км</label><input class="control" id="anDistance" type="number" min="0" step="0.1" value="0"></div>
+                            <div class="field"><label for="anFailed">Неудачных попыток за 24 ч</label><input class="control" id="anFailed" type="number" min="0" step="1" value="0"></div>
+                            <div class="field"><label for="anVelocity">Операций за последний час</label><input class="control" id="anVelocity" type="number" min="0" step="1" placeholder="авто"></div>
+                            <div class="field"><label for="anRatio">Сумма / средний чек</label><input class="control" id="anRatio" type="number" min="0" step="0.1" placeholder="авто"></div>
+                            <div class="field"><label for="anForwarded">Доля полученного, ушедшая дальше за час</label><input class="control" id="anForwarded" type="number" min="0" max="5" step="0.05" placeholder="авто"><span class="field-hint">0.8 и выше — признак транзита</span></div>
+                            <div class="field"><label for="anSenders">Отправителей у получателя за час</label><input class="control" id="anSenders" type="number" min="1" step="1" placeholder="авто"><span class="field-hint">4 и больше — счёт-сборщик</span></div>
+                            <div class="check-line wide">
+                                <label><input type="checkbox" id="anNewRecipient"> Новый получатель</label>
+                                <label><input type="checkbox" id="anNewDevice"> Новое устройство</label>
+                            </div>
+                            <button class="primary-button wide" id="analyzerSubmit" type="submit">Анализировать транзакцию</button>
+                        </form>
+                    </section>
+                    <section class="panel" aria-live="polite">
+                        <div class="panel-head"><div><div class="panel-title">Результат</div><div class="panel-subtitle">Fraud Risk Score 0–100 · LOW 0–30 · MEDIUM 31–70 · HIGH 71–100</div></div></div>
+                        <div class="panel-body" id="analyzerResult"><div class="result-empty">Заполните форму слева — здесь появятся вероятность мошенничества, уровень риска и факторы, повлиявшие на решение.</div></div>
+                    </section>
+                </div>
+
+                <section class="panel af-panel" id="batchPanel">
+                    <div class="panel-head">
+                        <div><div class="panel-title">Пакетный анализ CSV</div><div class="panel-subtitle">До 1000 операций, результат отсортирован по убыванию риска</div></div>
+                        <a class="link-button" id="sampleLink" href="#" download>Скачать пример CSV</a>
+                    </div>
+                    <form class="batch-toolbar" id="batchForm">
+                        <div class="field"><label for="batchFile">CSV-файл</label><input class="control" id="batchFile" type="file" accept=".csv,text/csv" required style="padding-top:11px"></div>
+                        <div class="field"><label for="batchAccount">Счёт для контекста (необязательно)</label><input class="control" id="batchAccount" type="text" placeholder="RBTW_…" autocomplete="off"></div>
+                        <button class="primary-button" id="batchSubmit" type="submit">Проверить файл</button>
+                    </form>
+                    <div class="batch-summary" id="batchSummary" hidden></div>
+                    <div class="table-wrap" id="batchTableWrap" hidden>
+                        <table>
+                            <thead><tr><th>#</th><th>ID</th><th>Сумма</th><th>Тип</th><th>Время</th><th>Score</th><th>Риск</th><th>Решение</th><th>Главные факторы</th></tr></thead>
+                            <tbody id="batchBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="batch-more" id="batchMore" hidden>
+                        <span id="batchShown"></span>
+                        <button class="secondary-button" id="batchMoreButton" type="button">Показать ещё 25</button>
+                        <button class="ghost-button" id="batchAllButton" type="button">Показать все</button>
+                    </div>
+                </section>
+
+                <div class="af-two" id="modelsPanel">
+                    <section class="panel">
+                        <div class="panel-head"><div><div class="panel-title">Сравнение моделей</div><div class="panel-subtitle" id="datasetNote">Открытый датасет ULB Credit Card Fraud</div></div></div>
+                        <div class="table-wrap">
+                            <table class="compact-table metrics-table" style="min-width:0;width:100%">
+                                <thead><tr><th>Модель</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC-AUC</th><th>PR-AUC</th><th title="Ложные тревоги (FP) / пропущенное мошенничество (FN) на test">FP / FN</th></tr></thead>
+                                <tbody id="metricsBody"><tr><td colspan="7">Загрузка…</td></tr></tbody>
+                            </table>
+                        </div>
+                        <div class="panel-body"><p class="research-note" id="researchNote">Загрузка выводов эксперимента…</p></div>
+                        <div class="panel-body" id="systemCheckBody" hidden style="padding-top:0"><p class="system-title">Проверка системы целиком</p><div class="system-tiles" id="systemTiles"></div></div>
+                    </section>
+                    <section class="panel">
+                        <div class="panel-head"><div><div class="panel-title">Что влияет на решение</div><div class="panel-subtitle" id="behaviorNote">Глобальная важность признаков рабочей модели</div></div></div>
+                        <div class="panel-body importance-list" id="importanceList"></div>
+                        <div class="panel-head" style="border-top:1px solid var(--line)"><div><div class="panel-title">Качество рабочей модели</div><div class="panel-subtitle" id="behaviorQualityNote">Тестовая выборка поведенческого симулятора</div></div></div>
+                        <div class="table-wrap">
+                            <table class="compact-table" style="min-width:520px">
+                                <thead><tr><th>Модель</th><th>Precision</th><th>Recall</th><th>F1</th><th>PR-AUC</th></tr></thead>
+                                <tbody id="behaviorQualityBody"></tbody>
+                            </table>
+                        </div>
+                        <div class="panel-body importance-list" id="schemeRecall"></div>
+                    </section>
+                </div>
+            </div>
+
+            <div class="content" id="viewLab" hidden>
+                <div class="page-heading">
+                    <div>
+                        <h1>Тест-лаборатория</h1>
+                        <p>Время банка, переводы от имени клиента и готовые сценарии мошенничества — для тестов и наглядного показа</p>
+                    </div>
+                    <button class="danger-button" id="wipeClientsButton" type="button" title="Удалить всех клиентов и их операции; деньги вернутся в казну">Удалить всех клиентов</button>
+                </div>
+
+                <section class="panel" id="clockPanel">
+                    <div class="panel-head">
+                        <div><div class="panel-title">Часы банка</div><div class="panel-subtitle">Общие для клиентского сайта и админ-панели</div></div>
+                        <span class="badge unknown" id="clockBadge">—</span>
+                    </div>
+                    <div class="panel-body">
+                        <div class="clock-display" id="clockTime">—</div>
+                        <div class="clock-meta" id="clockMeta">Загрузка…</div>
+                        <div class="clock-buttons">
+                            <button class="secondary-button" type="button" data-clock="1">+1 час</button>
+                            <button class="secondary-button" type="button" data-clock="6">+6 часов</button>
+                            <button class="secondary-button" type="button" data-clock="24">+1 день</button>
+                            <button class="primary-button" type="button" data-clock="next_day">Следующий день, 09:00</button>
+                            <button class="secondary-button" type="button" data-clock="168">+7 дней</button>
+                            <button class="danger-button" type="button" data-clock="reset">Вернуть реальное время</button>
+                        </div>
+                        <p class="research-note clock-note">Сдвиг времени действует на весь банк сразу: с новым днём обнуляется суточный лимит, а окна правил (10 мин, 60 мин, 24 ч) «уходят в прошлое». Так можно показать, что серия переводов в разные дни не считается подозрительной. Время двигается только вперёд; «Вернуть реальное время» оставляет уже сделанные «будущие» операции в журнале с их датами.</p>
+                    </div>
+                </section>
+
+                <div class="af-two">
+                    <section class="panel">
+                        <div class="panel-head"><div><div class="panel-title">Сценарии мошенничества</div><div class="panel-subtitle">Создают тестовые счета lab.* (деньги — из казны) и проводят переводы через настоящий антифрод</div></div></div>
+                        <div class="panel-body scenario-grid" id="scenarioList"><div class="result-empty">Загрузка сценариев…</div></div>
+                    </section>
+                    <section class="panel">
+                        <div class="panel-head"><div><div class="panel-title">Перевод от имени клиента</div><div class="panel-subtitle">Как будто клиент нажал «Перевести» на сайте — но вы видите всё решение</div></div></div>
+                        <form class="panel-body form-grid" id="labTransferForm">
+                            <div class="field"><label for="labFrom">Отправитель</label><input class="control" id="labFrom" list="labAccounts" placeholder="RBTW_…" autocomplete="off" required></div>
+                            <div class="field"><label for="labTo">Получатель</label><input class="control" id="labTo" list="labAccounts" placeholder="RBTW_…" autocomplete="off" required></div>
+                            <div class="field"><label for="labAmount">Сумма, ₸</label><input class="control" id="labAmount" type="number" min="1" step="1" required></div>
+                            <div class="field wide"><label for="labDevice">Устройство</label><input class="control" id="labDevice" value="admin-lab" maxlength="128"><span class="field-hint">Одинаковое устройство у разных счетов видно в «Схемах»</span></div>
+                            <div class="field"><label for="labDistance">Расстояние от обычного места, км</label><input class="control" id="labDistance" type="number" min="0" step="1" value="0"></div>
+                            <datalist id="labAccounts"></datalist>
+                            <button class="primary-button wide" id="labTransferSubmit" type="submit">Провести как клиент</button>
+                            <div class="wide" id="labTransferResult"></div>
+                        </form>
+                    </section>
+                </div>
+
+                <section class="panel af-panel" id="labLogPanel">
+                    <div class="panel-head">
+                        <div><div class="panel-title">Журнал запусков</div><div class="panel-subtitle">Что ожидалось и что реально решил банк — шаг за шагом</div></div>
+                        <button class="secondary-button" type="button" id="labToAntifraud">Открыть Антифрод-центр</button>
+                    </div>
+                    <div id="labLog"><div class="result-empty">Запустите сценарий или переведите от имени клиента — шаги появятся здесь.</div></div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <dialog id="userDialog" aria-labelledby="dialogTitle">
+        <div class="modal-card">
+            <header class="modal-head">
+                <div><h2 id="dialogTitle">Управление счётом</h2><div class="modal-public-id" id="dialogPublicId">RBTW_…</div></div>
+                <button class="modal-close" id="dialogClose" type="button" aria-label="Закрыть">✕</button>
+            </header>
+            <div class="modal-body">
+                <div class="account-state-line"><span class="badge unknown" id="dialogStatus">Статус</span><span class="badge unknown" id="dialogRisk">Риск</span></div>
+                <div class="modal-metrics">
+                    <div class="modal-metric"><span>Баланс</span><strong id="dialogBalance">—</strong></div>
+                    <div class="modal-metric"><span>Лимит</span><strong id="dialogLimit">—</strong></div>
+                    <div class="modal-metric"><span>Потрачено сегодня</span><strong id="dialogSpent">—</strong></div>
+                    <div class="modal-metric"><span>Остаток лимита</span><strong id="dialogRemaining">—</strong></div>
+                    <div class="modal-metric"><span>Входящие</span><strong id="dialogIncoming">—</strong></div>
+                    <div class="modal-metric"><span>Исходящие</span><strong id="dialogOutgoing">—</strong></div>
+                </div>
+
+                <section class="modal-section">
+                    <h3>Изменить дневной лимит</h3>
+                    <p>Лимит применяется сервером при следующей операции и не может превышать текущий баланс счёта.</p>
+                    <form class="limit-form" id="limitForm">
+                        <div class="field">
+                            <label for="limitInput">Новый лимит, ₸</label>
+                            <input class="control" id="limitInput" type="number" min="0" step="1" inputmode="numeric" required>
+                            <div class="limit-hint" id="limitHint">Максимум: —</div>
+                        </div>
+                        <button class="primary-button" id="limitSubmit" type="submit">Сохранить лимит</button>
+                    </form>
+                </section>
+
+                <section class="modal-section">
+                    <h3>Начислить из казны</h3>
+                    <p id="grantHint">Деньги списываются из казны банка. Новые деньги при этом не создаются.</p>
+                    <form class="limit-form" id="grantForm">
+                        <div class="field">
+                            <label for="grantAmount">Сумма, ₸</label>
+                            <input class="control" id="grantAmount" type="number" min="1" step="1" inputmode="numeric" required>
+                        </div>
+                        <button class="primary-button" id="grantSubmit" type="submit">Начислить</button>
+                    </form>
+                </section>
+
+                <section class="modal-section">
+                    <h3>Состояние счёта</h3>
+                    <p>Заблокированный счёт не сможет проводить новые банковские операции.</p>
+                    <div class="status-action">
+                        <div class="status-copy"><strong id="statusActionTitle">Счёт активен</strong><span id="statusActionText">Операции разрешены.</span></div>
+                        <button class="danger-button" id="statusButton" type="button">Заблокировать</button>
+                    </div>
+                    <ul class="supply-log status-history" id="statusHistory" hidden></ul>
+                </section>
+
+                <section class="modal-section" id="dialogLabSection">
+                    <h3>Тестирование</h3>
+                    <p>Провести перевод от имени этого клиента в тест-лаборатории и увидеть полное решение антифрода.</p>
+                    <button class="secondary-button" id="dialogLabButton" type="button">Перевести от имени клиента</button>
+                </section>
+            </div>
+        </div>
+    </dialog>
+
+    <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+    <script>
+        'use strict';
+
+        const API_ROOT = (window.location.protocol.startsWith('http') && window.location.port === '8001')
+            ? `${window.location.origin}/admin-api`
+            : 'http://127.0.0.1:8001/admin-api';
+        const TOKEN_KEY = 'rbt_admin_token';
+        const AUTO_REFRESH_MS = 30000;
+
+        const state = {
+            token: sessionStorage.getItem(TOKEN_KEY) || '',
+            admin: null,
+            period: '30',
+            query: '',
+            users: [],
+            selectedUser: null,
+            supply: null,
+            loading: false,
+            offline: false,
+            searchTimer: null,
+            refreshTimer: null,
+            view: 'overview',
+            afPeriod: '30',
+            metricsLoaded: false
+        };
+
+        const el = (id) => document.getElementById(id);
+        const loginScreen = el('loginScreen');
+        const adminShell = el('adminShell');
+        const loginForm = el('loginForm');
+        const loginSubmit = el('loginSubmit');
+        const loginError = el('loginError');
+        const usersBody = el('usersBody');
+        const emptyState = el('emptyState');
+        const userDialog = el('userDialog');
+
+        function toNumber(value, fallback = 0) {
+            const parsed = Number(value);
+            return Number.isFinite(parsed) ? parsed : fallback;
+        }
+
+        function firstDefined(...values) {
+            return values.find((value) => value !== undefined && value !== null);
+        }
+
+        function formatMoney(value, currency = 'KZT') {
+            const amount = toNumber(value);
+            try {
+                return new Intl.NumberFormat('ru-RU', {
+                    style: 'currency', currency: currency || 'KZT', maximumFractionDigits: 0
+                }).format(amount);
+            } catch (_) {
+                return `${new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(amount)} ₸`;
+            }
+        }
+
+        function formatCount(value) {
+            return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(toNumber(value));
+        }
+
+        function setText(id, value) {
+            const node = el(id);
+            if (node) node.textContent = String(value);
+        }
+
+        function setOffline(isOffline) {
+            state.offline = isOffline;
+            const banner = el('offlineBanner');
+            banner.classList.toggle('show', isOffline);
+            banner.setAttribute('aria-hidden', String(!isOffline));
+            el('serverDot').style.background = isOffline ? '#e85862' : '#39d27d';
+            el('serverLabel').textContent = isOffline ? 'Нет соединения с сервером' : 'Админ-сервер подключён';
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const dot = document.createElement('span');
+            dot.className = 'toast-dot';
+            const textNode = document.createElement('span');
+            textNode.className = 'toast-text';
+            textNode.textContent = message;
+            toast.append(dot, textNode);
+            el('toastRegion').append(toast);
+            window.setTimeout(() => toast.remove(), 4200);
+        }
+
+        function messageFromError(payload, fallback) {
+            if (!payload || typeof payload !== 'object') return fallback;
+            return String(firstDefined(payload.message, payload.error, payload.detail, fallback));
+        }
+
+        async function api(path, options = {}) {
+            const headers = new Headers(options.headers || {});
+            headers.set('Accept', 'application/json');
+            if (options.body && !(options.body instanceof FormData) && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+            if (state.token) headers.set('Authorization', `Bearer ${state.token}`);
+
+            let response;
+            try {
+                response = await fetch(`${API_ROOT}${path}`, { ...options, headers, cache: 'no-store' });
+                setOffline(false);
+            } catch (error) {
+                setOffline(true);
+                const networkError = new Error('Админ-сервис недоступен');
+                networkError.network = true;
+                throw networkError;
+            }
+
+            let payload = null;
+            const contentType = response.headers.get('content-type') || '';
+            if (contentType.includes('application/json')) {
+                try { payload = await response.json(); } catch (_) { payload = null; }
+            }
+
+            if (response.status === 401) {
+                clearSession();
+                showLogin();
+                const authError = new Error(messageFromError(payload, 'Сессия завершена. Войдите снова.'));
+                authError.status = 401;
+                throw authError;
+            }
+            if (!response.ok) {
+                const requestError = new Error(messageFromError(payload, `Ошибка сервера (${response.status})`));
+                requestError.status = response.status;
+                throw requestError;
+            }
+            return payload || {};
+        }
+
+        function clearSession() {
+            state.token = '';
+            state.admin = null;
+            sessionStorage.removeItem(TOKEN_KEY);
+            if (state.refreshTimer) window.clearInterval(state.refreshTimer);
+            state.refreshTimer = null;
+        }
+
+        function showLogin() {
+            adminShell.hidden = true;
+            loginScreen.hidden = false;
+            el('password').value = '';
+        }
+
+        function showDashboard(admin) {
+            loginScreen.hidden = true;
+            adminShell.hidden = false;
+            const displayName = String(firstDefined(admin && admin.display_name, admin && admin.username, admin && admin.name, 'Администратор'));
+            setText('adminName', displayName);
+            setText('adminAvatar', displayName.trim().charAt(0).toUpperCase() || 'A');
+            if (state.refreshTimer) window.clearInterval(state.refreshTimer);
+            state.refreshTimer = window.setInterval(() => {
+                if (!document.hidden && state.token) refreshAll({ quiet: true });
+            }, AUTO_REFRESH_MS);
+        }
+
+        function normalizeSummary(payload) {
+            const root = payload.summary && typeof payload.summary === 'object' ? payload.summary : payload;
+            const users = root.users && typeof root.users === 'object' ? root.users : {};
+            const money = root.money && typeof root.money === 'object' ? root.money : {};
+            const transactions = root.transactions && typeof root.transactions === 'object' ? root.transactions : {};
+            const risks = firstDefined(root.risk_counts, root.risks, transactions.risk_counts, {}) || {};
+            const totalUsers = toNumber(firstDefined(root.total_users, users.total, users.count));
+            const activeUsers = toNumber(firstDefined(root.active_users, users.active));
+            const blockedUsers = toNumber(firstDefined(root.blocked_users, users.blocked, Math.max(0, totalUsers - activeUsers)));
+            const antifraudBlocked = toNumber(root.antifraud_blocked_users);
+            const incoming = toNumber(firstDefined(root.total_incoming, root.incoming, money.total_incoming, money.incoming));
+            const outgoing = toNumber(firstDefined(root.total_outgoing, root.outgoing, money.total_outgoing, money.outgoing));
+            return {
+                currency: String(firstDefined(root.currency, money.currency, 'KZT')),
+                totalUsers, activeUsers, blockedUsers, antifraudBlocked,
+                totalBalance: toNumber(firstDefined(root.total_balance, money.total_balance, money.balance)),
+                incoming, outgoing,
+                turnover: toNumber(firstDefined(root.turnover, root.total_turnover, money.turnover, incoming + outgoing)),
+                net: toNumber(firstDefined(root.net_flow, root.net, money.net_flow, incoming - outgoing)),
+                transactionCount: toNumber(firstDefined(root.transaction_count, root.total_transactions, transactions.total, transactions.count)),
+                low: toNumber(firstDefined(risks.LOW, risks.low, root.low_risk)),
+                medium: toNumber(firstDefined(risks.MEDIUM, risks.medium, root.medium_risk)),
+                high: toNumber(firstDefined(risks.HIGH, risks.high, root.high_risk))
+            };
+        }
+
+        function normalizeUser(raw) {
+            const stats = raw.stats && typeof raw.stats === 'object' ? raw.stats : {};
+            const limits = raw.limits && typeof raw.limits === 'object' ? raw.limits : {};
+            const publicId = String(firstDefined(raw.public_account_id, raw.public_id, raw.account_id, ''));
+            const balance = toNumber(firstDefined(raw.balance, raw.available_balance));
+            const dailyLimit = toNumber(firstDefined(raw.daily_limit, limits.daily_limit, raw.limit));
+            const dailySpent = toNumber(firstDefined(raw.daily_spent, raw.spent_today, limits.spent, limits.daily_spent));
+            const incoming = toNumber(firstDefined(raw.total_incoming, raw.incoming, stats.total_incoming, stats.incoming));
+            const outgoing = toNumber(firstDefined(raw.total_outgoing, raw.outgoing, stats.total_outgoing, stats.outgoing));
+            const explicitActive = firstDefined(raw.is_active, raw.active);
+            const statusText = String(firstDefined(raw.status, explicitActive === false ? 'BLOCKED' : 'ACTIVE')).toUpperCase();
+            return {
+                publicId,
+                currency: String(firstDefined(raw.currency, 'KZT')),
+                balance,
+                dailyLimit,
+                dailySpent,
+                dailyRemaining: toNumber(firstDefined(raw.daily_remaining, raw.remaining_limit, limits.remaining, Math.max(0, dailyLimit - dailySpent))),
+                incoming,
+                outgoing,
+                turnover: toNumber(firstDefined(raw.turnover, raw.total_turnover, stats.turnover, incoming + outgoing)),
+                net: toNumber(firstDefined(raw.net_flow, stats.net_flow, incoming - outgoing)),
+                risk: String(firstDefined(raw.risk_level, raw.risk, stats.risk_level, 'UNKNOWN')).toUpperCase(),
+                status: statusText,
+                isActive: explicitActive !== undefined ? Boolean(explicitActive) : !['BLOCKED', 'DISABLED', 'INACTIVE'].includes(statusText),
+                transactionCount: toNumber(firstDefined(raw.transaction_count, stats.transaction_count)),
+                blockedReason: raw.blocked_reason || '',
+                blockedBy: raw.blocked_by || '',
+                blockedAt: raw.blocked_at || '',
+                history: Array.isArray(raw.status_history) ? raw.status_history : null,
+                raw
+            };
+        }
+
+        function unpackUsers(payload) {
+            const list = Array.isArray(payload) ? payload : firstDefined(payload.users, payload.items, payload.accounts, []);
+            return Array.isArray(list) ? list.map(normalizeUser).filter((user) => user.publicId) : [];
+        }
+
+        function renderSummary(payload) {
+            const data = normalizeSummary(payload);
+            setText('metricUsers', formatCount(data.totalUsers));
+            setText('metricUsersFoot', `Активные счета: ${formatCount(data.activeUsers)}`);
+            setText('metricBalance', formatMoney(data.totalBalance, data.currency));
+            setText('metricTurnover', formatMoney(data.turnover, data.currency));
+            setText('metricTransactions', `Операций: ${formatCount(data.transactionCount)}`);
+            setText('metricRisk', formatCount(data.high));
+            setText('metricBlocked', `Заблокировано счетов: ${formatCount(data.blockedUsers)}${data.antifraudBlocked ? ` (антифрод: ${formatCount(data.antifraudBlocked)})` : ''}`);
+            setText('flowIncoming', `+${formatMoney(data.incoming, data.currency)}`);
+            setText('flowOutgoing', `−${formatMoney(data.outgoing, data.currency)}`);
+            setText('flowNet', `${data.net >= 0 ? '+' : '−'}${formatMoney(Math.abs(data.net), data.currency)}`);
+
+            const totalRisk = data.low + data.medium + data.high;
+            setText('riskTotal', formatCount(totalRisk));
+            setText('riskLowLabel', `Низкий: ${formatCount(data.low)}`);
+            setText('riskMediumLabel', `Средний: ${formatCount(data.medium)}`);
+            setText('riskHighLabel', `Высокий: ${formatCount(data.high)}`);
+            el('riskLowBar').style.width = `${totalRisk ? (data.low / totalRisk) * 100 : 0}%`;
+            el('riskMediumBar').style.width = `${totalRisk ? (data.medium / totalRisk) * 100 : 0}%`;
+            el('riskHighBar').style.width = `${totalRisk ? (data.high / totalRisk) * 100 : 0}%`;
+        }
+
+        function makeBadge(type, text) {
+            const badge = document.createElement('span');
+            badge.className = `badge ${type}`;
+            badge.textContent = text;
+            return badge;
+        }
+
+        function statusBadge(user) {
+            if (user.isActive) return makeBadge('active', 'Активен');
+            const badge = makeBadge('blocked', user.blockedBy === 'antifraud' ? 'Антифрод' : 'Заблокирован');
+            if (user.blockedReason) badge.title = user.blockedReason;
+            return badge;
+        }
+
+        function actorLabel(actor) {
+            return actor === 'antifraud' ? 'антифрод-система' : actor || '—';
+        }
+
+        function renderStatusHistory(user) {
+            const list = el('statusHistory');
+            list.replaceChildren();
+            const history = user.history || [];
+            list.hidden = history.length === 0;
+            history.forEach((event) => {
+                const item = document.createElement('li');
+                const copy = document.createElement('span');
+                copy.textContent = event.is_active ? 'Разблокирован' : 'Заблокирован';
+                const meta = document.createElement('small');
+                meta.textContent = `${formatDateTime(event.created_at)} · ${actorLabel(event.actor)} · ${event.reason || ''}`;
+                copy.append(meta);
+                const mark = document.createElement('strong');
+                mark.className = event.is_active ? 'plus' : 'minus';
+                mark.textContent = event.is_active ? '●' : '■';
+                item.append(copy, mark);
+                list.append(item);
+            });
+        }
+
+        function riskBadge(risk) {
+            const labels = { LOW: 'Низкий', MEDIUM: 'Средний', HIGH: 'Высокий', UNKNOWN: 'Нет данных' };
+            return makeBadge(risk.toLowerCase(), labels[risk] || risk);
+        }
+
+        function appendCell(row, content, className = '') {
+            const cell = document.createElement('td');
+            if (className) cell.className = className;
+            if (content instanceof Node) cell.append(content); else cell.textContent = String(content);
+            row.append(cell);
+            return cell;
+        }
+
+        function renderLoadingRows() {
+            usersBody.replaceChildren();
+            emptyState.hidden = true;
+            for (let i = 0; i < 5; i += 1) {
+                const row = document.createElement('tr');
+                row.className = 'table-skeleton';
+                for (let j = 0; j < 9; j += 1) {
+                    const cell = document.createElement('td');
+                    const line = document.createElement('div');
+                    line.className = 'skeleton';
+                    line.style.width = `${55 + ((i + j) % 4) * 10}%`;
+                    cell.append(line);
+                    row.append(cell);
+                }
+                usersBody.append(row);
+            }
+        }
+
+        function renderUsers(users, total) {
+            usersBody.replaceChildren();
+            state.users = users;
+            const count = firstDefined(total, users.length);
+            setText('resultCount', `${formatCount(count)} ${pluralAccounts(count)}`);
+            emptyState.hidden = users.length !== 0;
+
+            users.forEach((user) => {
+                const row = document.createElement('tr');
+                appendCell(row, user.publicId, 'account-id');
+                appendCell(row, statusBadge(user));
+                appendCell(row, formatMoney(user.balance, user.currency), 'money-cell');
+
+                const limitBox = document.createElement('div');
+                limitBox.className = 'limit-cell';
+                const numbers = document.createElement('div');
+                numbers.className = 'limit-numbers';
+                const spent = document.createElement('span');
+                spent.textContent = formatMoney(user.dailySpent, user.currency);
+                const limit = document.createElement('span');
+                limit.textContent = formatMoney(user.dailyLimit, user.currency);
+                numbers.append(spent, limit);
+                const track = document.createElement('div');
+                track.className = 'limit-track';
+                const fill = document.createElement('div');
+                const percent = user.dailyLimit > 0 ? Math.min(100, (user.dailySpent / user.dailyLimit) * 100) : 0;
+                fill.className = `limit-fill${percent >= 90 ? ' danger' : percent >= 70 ? ' warn' : ''}`;
+                fill.style.width = `${percent}%`;
+                track.append(fill);
+                limitBox.append(numbers, track);
+                appendCell(row, limitBox);
+
+                appendCell(row, `+${formatMoney(user.incoming, user.currency)}`, 'money-cell positive');
+                appendCell(row, `−${formatMoney(user.outgoing, user.currency)}`, 'money-cell negative');
+                appendCell(row, formatMoney(user.turnover, user.currency), 'money-cell');
+                appendCell(row, riskBadge(user.risk));
+                const action = document.createElement('button');
+                action.className = 'row-action';
+                action.type = 'button';
+                action.textContent = 'Управлять';
+                action.addEventListener('click', () => openUser(user.publicId));
+                appendCell(row, action);
+                usersBody.append(row);
+            });
+        }
+
+        function pluralAccounts(value) {
+            const n = Math.abs(toNumber(value)) % 100;
+            const n1 = n % 10;
+            if (n > 10 && n < 20) return 'счетов';
+            if (n1 > 1 && n1 < 5) return 'счёта';
+            if (n1 === 1) return 'счёт';
+            return 'счетов';
+        }
+
+        function pluralAlarms(value) {
+            const n = Math.abs(toNumber(value)) % 100;
+            const n1 = n % 10;
+            if (n > 10 && n < 20) return 'ложных тревог';
+            if (n1 > 1 && n1 < 5) return 'ложные тревоги';
+            if (n1 === 1) return 'ложную тревогу';
+            return 'ложных тревог';
+        }
+
+        async function loadSummary() {
+            const payload = await api(`/summary?period=${encodeURIComponent(state.period)}`);
+            renderSummary(payload);
+        }
+
+        async function loadUsers({ loading = true } = {}) {
+            if (loading) renderLoadingRows();
+            const params = new URLSearchParams({ period: state.period });
+            if (state.query) params.set('query', state.query);
+            const payload = await api(`/users?${params.toString()}`);
+            const users = unpackUsers(payload);
+            const total = firstDefined(payload.total, payload.count, payload.pagination && payload.pagination.total, users.length);
+            renderUsers(users, total);
+        }
+
+        function formatDateTime(value) {
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return '—';
+            return new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(date);
+        }
+
+        function renderSupply(supply) {
+            state.supply = supply;
+            const total = toNumber(supply.total_supply);
+            const treasury = toNumber(supply.treasury_balance);
+            const clients = toNumber(supply.in_circulation);
+            setText('supplyTotal', formatMoney(total));
+            setText('supplyTreasury', formatMoney(treasury));
+            setText('supplyCirculating', formatMoney(clients));
+            setText('supplyHeld', formatMoney(supply.held_in_review));
+            el('supplyClientsBar').style.width = `${total ? (clients / total) * 100 : 0}%`;
+            el('supplyTreasuryBar').style.width = `${total ? (treasury / total) * 100 : 0}%`;
+            setText('supplyPercent', `У клиентов: ${toNumber(supply.circulation_percent).toLocaleString('ru-RU')}% · счетов: ${formatCount(supply.client_accounts)}`);
+            setText('supplyLargest', `Крупнейший счёт: ${formatMoney(supply.largest_client_balance)}`);
+
+            const healthy = supply.invariant_ok && supply.ledger_ok;
+            const mismatched = Array.isArray(supply.mismatched_accounts) ? supply.mismatched_accounts.length : 0;
+            const check = makeBadge(healthy ? 'active' : 'blocked', healthy
+                ? 'Баланс сходится'
+                : `Расхождение: ${formatMoney(supply.discrepancy)}${mismatched ? ` · счетов: ${mismatched}` : ''}`);
+            check.id = 'supplyCheck';
+            check.title = healthy
+                ? 'Казна + счета клиентов = выпущенная масса, и каждый баланс совпадает с журналом операций'
+                : 'Проверьте журнал: сумма балансов не совпадает с выпущенной массой';
+            el('supplyCheck').replaceWith(check);
+
+            const entries = [
+                ...(supply.events || []).map((event) => ({
+                    time: event.created_at,
+                    title: event.kind === 'ISSUE' ? 'Выпуск в казну' : 'Изъятие из казны',
+                    meta: [event.note, event.actor].filter(Boolean).join(' · '),
+                    amount: event.amount,
+                    sign: event.kind === 'ISSUE' ? 1 : -1
+                })),
+                ...(supply.grants || []).map((grant) => ({
+                    time: grant.timestamp,
+                    title: `Казна → ${grant.to_account}`,
+                    meta: grant.description || 'Начисление',
+                    amount: grant.amount,
+                    sign: 0
+                }))
+            ].sort((a, b) => new Date(b.time) - new Date(a.time)).slice(0, 30);
+
+            const log = el('supplyLog');
+            log.replaceChildren();
+            if (!entries.length) {
+                const empty = document.createElement('li');
+                empty.textContent = 'Движений пока нет.';
+                log.append(empty);
+            }
+            entries.forEach((entry) => {
+                const item = document.createElement('li');
+                const copy = document.createElement('span');
+                copy.textContent = entry.title;
+                const meta = document.createElement('small');
+                meta.textContent = `${formatDateTime(entry.time)}${entry.meta ? ` · ${entry.meta}` : ''}`;
+                copy.append(meta);
+                const amount = document.createElement('strong');
+                amount.className = entry.sign > 0 ? 'plus' : entry.sign < 0 ? 'minus' : '';
+                amount.textContent = `${entry.sign > 0 ? '+' : entry.sign < 0 ? '−' : ''}${formatMoney(entry.amount)}`;
+                item.append(copy, amount);
+                log.append(item);
+            });
+        }
+
+        async function loadSupply() {
+            const payload = await api('/money-supply');
+            renderSupply(payload.money_supply || {});
+        }
+
+        async function submitSupply(event) {
+            event.preventDefault();
+            const kind = el('supplyKind').value;
+            const amount = Number(el('supplyAmount').value);
+            if (!Number.isFinite(amount) || amount <= 0) {
+                showToast('Введите положительную сумму.', 'error');
+                return;
+            }
+            const verb = kind === 'ISSUE' ? 'Выпустить в казну' : 'Изъять из казны';
+            if (!window.confirm(`${verb} ${formatMoney(amount)}?`)) return;
+            const submit = el('supplySubmit');
+            submit.disabled = true;
+            try {
+                const payload = await api('/money-supply', {
+                    method: 'POST',
+                    body: JSON.stringify({ kind, amount, note: el('supplyNote').value.trim() })
+                });
+                renderSupply(payload.money_supply || {});
+                el('supplyForm').reset();
+                showToast(`${verb}: ${formatMoney(amount)}.`, 'success');
+            } catch (error) {
+                if (!error.network && error.status !== 401) showToast(error.message || 'Операция не выполнена', 'error');
+            } finally {
+                submit.disabled = false;
+            }
+        }
+
+        async function submitGrant(event) {
+            event.preventDefault();
+            const user = state.selectedUser;
+            if (!user) return;
+            const amount = Number(el('grantAmount').value);
+            if (!Number.isFinite(amount) || amount <= 0) {
+                showToast('Введите положительную сумму.', 'error');
+                return;
+            }
+            if (!window.confirm(`Начислить ${formatMoney(amount)} из казны на счёт ${user.publicId}?`)) return;
+            const submit = el('grantSubmit');
+            submit.disabled = true;
+            try {
+                const payload = await api(`/users/${encodeURIComponent(user.publicId)}/grant`, {
+                    method: 'POST', body: JSON.stringify({ amount })
+                });
+                const raw = firstDefined(payload.user, payload.account);
+                if (raw) updateDialog(normalizeUser(raw));
+                el('grantAmount').value = '';
+                showToast(`Начислено ${formatMoney(amount)} на счёт ${user.publicId}.`, 'success');
+                await refreshAll({ quiet: true });
+                if (state.selectedUser) updateDialog(state.selectedUser);
+            } catch (error) {
+                if (!error.network && error.status !== 401) showToast(error.message || 'Не удалось начислить', 'error');
+            } finally {
+                submit.disabled = false;
+            }
+        }
+
+        async function refreshAll({ quiet = false } = {}) {
+            if (!state.token || state.loading) return;
+            state.loading = true;
+            el('refreshButton').classList.add('spinning');
+            if (!quiet) setText('lastUpdated', 'Обновление данных…');
+            try {
+                const tasks = state.view === 'antifraud'
+                    ? [loadAntifraud(), loadClock()]
+                    : state.view === 'lab'
+                        ? [loadLab()]
+                        : [loadSummary(), loadUsers({ loading: !quiet }), loadSupply(), loadReviewCount(), loadClock()];
+                const results = await Promise.allSettled(tasks);
+                const failed = results.find((item) => item.status === 'rejected');
+                if (failed) throw failed.reason;
+                setText('lastUpdated', `Обновлено ${new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date())}`);
+            } catch (error) {
+                if (!error.network && error.status !== 401) showToast(error.message || 'Не удалось обновить данные', 'error');
+                setText('lastUpdated', 'Не удалось обновить данные');
+            } finally {
+                state.loading = false;
+                el('refreshButton').classList.remove('spinning');
+            }
+        }
+
+        function updateDialog(user) {
+            state.selectedUser = user;
+            setText('dialogPublicId', user.publicId);
+            setText('dialogBalance', formatMoney(user.balance, user.currency));
+            setText('dialogLimit', formatMoney(user.dailyLimit, user.currency));
+            setText('dialogSpent', formatMoney(user.dailySpent, user.currency));
+            setText('dialogRemaining', formatMoney(user.dailyRemaining, user.currency));
+            setText('dialogIncoming', `+${formatMoney(user.incoming, user.currency)}`);
+            setText('dialogOutgoing', `−${formatMoney(user.outgoing, user.currency)}`);
+            el('dialogStatus').replaceWith(Object.assign(statusBadge(user), { id: 'dialogStatus' }));
+            el('dialogRisk').replaceWith(Object.assign(riskBadge(user.risk), { id: 'dialogRisk' }));
+            const maxLimit = Math.max(0, user.balance);
+            el('limitInput').max = String(maxLimit);
+            el('limitInput').value = String(Math.min(user.dailyLimit, maxLimit));
+            setText('limitHint', `Максимум по текущему балансу: ${formatMoney(maxLimit, user.currency)}`);
+            if (state.supply) {
+                const free = toNumber(state.supply.treasury_balance);
+                el('grantAmount').max = String(Math.floor(free));
+                setText('grantHint', `Деньги списываются из казны, новые не создаются. Свободно в казне: ${formatMoney(free)}.`);
+            }
+            setText('statusActionTitle', user.isActive
+                ? 'Счёт активен'
+                : user.blockedBy === 'antifraud' ? 'Заблокирован антифрод-системой' : 'Счёт заблокирован');
+            setText('statusActionText', user.isActive
+                ? 'Пользователь может проводить операции.'
+                : `${user.blockedReason || 'Новые операции запрещены сервером.'}${user.blockedAt ? ` · ${formatDateTime(user.blockedAt)}, ${actorLabel(user.blockedBy)}` : ''}`);
+            renderStatusHistory(user);
+            const button = el('statusButton');
+            button.textContent = user.isActive ? 'Заблокировать' : 'Активировать';
+            button.className = user.isActive ? 'danger-button' : 'primary-button';
+        }
+
+        async function openUser(publicId) {
+            const fallback = state.users.find((user) => user.publicId === publicId);
+            if (fallback) {
+                updateDialog(fallback);
+            } else {
+                // No cached row: block actions until the server returns this account.
+                state.selectedUser = null;
+                setText('dialogPublicId', publicId);
+            }
+            if (!userDialog.open) userDialog.showModal();
+            try {
+                const payload = await api(`/users/${encodeURIComponent(publicId)}?period=${encodeURIComponent(state.period)}`);
+                const raw = firstDefined(payload.user, payload.account, payload);
+                if (raw && typeof raw === 'object') updateDialog(normalizeUser(raw));
+            } catch (error) {
+                if (!error.network && error.status !== 401) showToast('Подробные данные недоступны — показана сводка.', 'error');
+            }
+        }
+
+        async function saveLimit(event) {
+            event.preventDefault();
+            const user = state.selectedUser;
+            if (!user) return;
+            const input = el('limitInput');
+            const dailyLimit = Number(input.value);
+            if (!Number.isFinite(dailyLimit) || dailyLimit < 0) {
+                showToast('Введите корректный неотрицательный лимит.', 'error');
+                input.focus();
+                return;
+            }
+            if (dailyLimit > user.balance) {
+                showToast('Лимит не может превышать текущий баланс счёта.', 'error');
+                input.focus();
+                return;
+            }
+            const submit = el('limitSubmit');
+            submit.disabled = true;
+            try {
+                const payload = await api(`/users/${encodeURIComponent(user.publicId)}/limit`, {
+                    method: 'PUT', body: JSON.stringify({ daily_limit: dailyLimit })
+                });
+                const raw = firstDefined(payload.user, payload.account);
+                updateDialog(raw ? normalizeUser(raw) : { ...user, dailyLimit, dailyRemaining: Math.max(0, dailyLimit - user.dailySpent) });
+                showToast(`Лимит счёта ${user.publicId} обновлён.`, 'success');
+                await refreshAll({ quiet: true });
+            } catch (error) {
+                if (!error.network && error.status !== 401) showToast(error.message || 'Не удалось изменить лимит', 'error');
+            } finally {
+                submit.disabled = false;
+            }
+        }
+
+        async function toggleStatus() {
+            const user = state.selectedUser;
+            if (!user) return;
+            const nextActive = !user.isActive;
+            const action = nextActive ? 'активировать' : 'заблокировать';
+            if (!window.confirm(`Действительно ${action} счёт ${user.publicId}?`)) return;
+            const button = el('statusButton');
+            button.disabled = true;
+            try {
+                const payload = await api(`/users/${encodeURIComponent(user.publicId)}/status`, {
+                    method: 'PUT', body: JSON.stringify({ is_active: nextActive })
+                });
+                const raw = firstDefined(payload.user, payload.account);
+                updateDialog(raw ? normalizeUser(raw) : { ...user, isActive: nextActive, status: nextActive ? 'ACTIVE' : 'BLOCKED' });
+                showToast(`Счёт ${user.publicId} ${nextActive ? 'активирован' : 'заблокирован'}.`, 'success');
+                await refreshAll({ quiet: true });
+            } catch (error) {
+                if (!error.network && error.status !== 401) showToast(error.message || 'Не удалось изменить статус', 'error');
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        // ================= Антифрод-центр =================
+        const RULE_TITLES = {
+            STRUCTURING: 'Дробление',
+            FAN_IN: 'Сбор средств',
+            FAN_OUT: 'Рассылка',
+            PASS_THROUGH: 'Транзит',
+            CHAIN: 'Цепочка',
+            REPEATED_HOLDS: 'Повторные задержки',
+            NEW_RECIPIENT: 'Новый получатель',
+            SHARED_DEVICE: 'Общее устройство',
+            NEW_ACCOUNT: 'Новый счёт',
+            VELOCITY: 'Частые переводы',
+            REPEATED_SUSPICIOUS: 'Повторные подозрения',
+            MODEL_HIGH_RISK: 'Модель: HIGH'
+        };
+        // Rules that freeze the account, as opposed to only holding the transfer.
+        const FREEZE_RULES = new Set(['VELOCITY', 'FAN_OUT', 'REPEATED_SUSPICIOUS', 'MODEL_HIGH_RISK']);
+        const STATUS_LABELS = { COMPLETED: 'Проведена', REVIEW: 'На проверке', BLOCKED: 'Заблокирована', REJECTED: 'Отклонена' };
+        const STATUS_BADGES = { COMPLETED: 'active', REVIEW: 'review', BLOCKED: 'blocked', REJECTED: 'blocked' };
+        const MODEL_NAMES = { logistic_regression: 'Logistic Regression', random_forest: 'Random Forest', hist_gradient_boosting: 'HistGradientBoosting', lightgbm: 'LightGBM' };
+
+        function reportError(fallback) {
+            return (error) => {
+                if (!error.network && error.status !== 401) showToast(error.message || fallback, 'error');
+            };
+        }
+
+        function showView(view, activeButton) {
+            state.view = view;
+            el('viewOverview').hidden = view !== 'overview';
+            el('viewAntifraud').hidden = view !== 'antifraud';
+            el('viewLab').hidden = view !== 'lab';
+            const target = activeButton || document.querySelector(`.nav-item[data-view="${view}"]`);
+            document.querySelectorAll('.nav-item[data-view]').forEach((item) => item.classList.toggle('active', item === target));
+            if (view === 'antifraud') {
+                loadAntifraud().catch(reportError('Не удалось загрузить антифрод-данные'));
+                if (!state.metricsLoaded) loadMetrics().catch(reportError('Не удалось загрузить метрики моделей'));
+            } else if (view === 'lab') {
+                loadLab().catch(reportError('Не удалось загрузить тест-лабораторию'));
+            } else {
+                refreshAll({ quiet: true });
+            }
+        }
+
+        function setReviewCount(count) {
+            const badge = el('reviewCount');
+            badge.hidden = !count;
+            badge.textContent = count > 99 ? '99+' : String(count);
+        }
+
+        async function loadReviewCount() {
+            const payload = await api('/fraud/review-queue');
+            setReviewCount(toNumber(payload.count));
+        }
+
+        function accountButton(publicId) {
+            if (!publicId) return document.createTextNode('—');
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'account-id';
+            button.style.cssText = 'border:0;padding:0;background:none;cursor:pointer;text-align:left';
+            button.title = 'Открыть карточку счёта';
+            button.textContent = publicId;
+            button.addEventListener('click', () => openUser(publicId));
+            return button;
+        }
+
+        function riskScoreBadge(level, score) {
+            if (!level) return makeBadge('unknown', 'Нет оценки');
+            return makeBadge(String(level).toLowerCase(), `${level}${score !== null && score !== undefined ? ` · ${score}` : ''}`);
+        }
+
+        function ruleChips(codes) {
+            const list = document.createElement('div');
+            list.className = 'rule-list';
+            codes.forEach((code) => {
+                const chip = document.createElement('span');
+                chip.className = `rule-chip${FREEZE_RULES.has(code) ? ' hot' : ''}`;
+                chip.textContent = RULE_TITLES[code] || code;
+                list.append(chip);
+            });
+            return list;
+        }
+
+        function reasonsBox(factors, limit = 3) {
+            const box = document.createElement('div');
+            box.className = 'reason-text';
+            const items = (factors || []).filter((factor) => factor && factor.direction !== 'decreases_risk').slice(0, limit);
+            if (!items.length) {
+                box.textContent = 'Модель не выделила отдельных факторов';
+                return box;
+            }
+            items.forEach((factor) => {
+                const line = document.createElement('div');
+                line.textContent = `• ${factor.text || factor.label}`;
+                box.append(line);
+            });
+            return box;
+        }
+
+        function emptyRow(body, columns, text) {
+            const row = document.createElement('tr');
+            const cell = appendCell(row, text);
+            cell.colSpan = columns;
+            cell.style.cssText = 'text-align:center;color:var(--muted);padding:28px';
+            body.append(row);
+        }
+
+        function renderQueue(queue) {
+            const items = Array.isArray(queue.items) ? queue.items : [];
+            setReviewCount(items.length);
+            setText('reviewSummary', items.length ? `${formatCount(items.length)} · ${formatMoney(queue.held_amount)}` : 'Очередь пуста');
+            const body = el('reviewBody');
+            body.replaceChildren();
+            if (!items.length) {
+                emptyRow(body, 7, 'Нет операций, ожидающих решения.');
+                return;
+            }
+            items.forEach((item) => {
+                const row = document.createElement('tr');
+                appendCell(row, formatDateTime(item.timestamp));
+                appendCell(row, accountButton(item.from_account));
+                appendCell(row, accountButton(item.to_account));
+                appendCell(row, formatMoney(item.amount, item.currency), 'money-cell');
+                appendCell(row, riskScoreBadge(item.risk_level, item.risk_score));
+                const reasons = document.createElement('div');
+                if (item.rules.length) reasons.append(ruleChips(item.rules));
+                const text = reasonsBox(item.factors);
+                text.style.marginTop = item.rules.length ? '6px' : '0';
+                reasons.append(text);
+                appendCell(row, reasons);
+                const buttons = document.createElement('div');
+                buttons.className = 'decision-buttons';
+                const approve = document.createElement('button');
+                approve.type = 'button';
+                approve.className = 'primary-button';
+                approve.textContent = 'Провести';
+                approve.addEventListener('click', () => resolveReview(item, 'APPROVE', approve));
+                const reject = document.createElement('button');
+                reject.type = 'button';
+                reject.className = 'danger-button';
+                reject.textContent = 'Отклонить';
+                reject.addEventListener('click', () => resolveReview(item, 'REJECT', reject));
+                buttons.append(approve, reject);
+                appendCell(row, buttons);
+                body.append(row);
+            });
+        }
+
+        async function resolveReview(item, decision, button) {
+            const approve = decision === 'APPROVE';
+            const question = approve
+                ? `Провести перевод ${formatMoney(item.amount)} со счёта ${item.from_account}? Деньги будут списаны сейчас.`
+                : `Отклонить перевод ${formatMoney(item.amount)} со счёта ${item.from_account}? Деньги останутся у отправителя.`;
+            if (!window.confirm(question)) return;
+            const note = window.prompt('Комментарий к решению (необязательно):', approve ? 'Клиент подтвердил операцию' : 'Клиент не подтвердил операцию');
+            if (note === null) return;
+            button.disabled = true;
+            try {
+                await api(`/fraud/review/${encodeURIComponent(item.id)}`, {
+                    method: 'POST',
+                    body: JSON.stringify({ decision, note })
+                });
+                showToast(approve ? `Перевод ${formatMoney(item.amount)} проведён.` : 'Перевод отклонён, деньги не списаны.', 'success');
+                await loadAntifraud();
+            } catch (error) {
+                reportError('Не удалось сохранить решение')(error);
+                button.disabled = false;
+            }
+        }
+
+        function renderSchemes(payload) {
+            const accounts = Array.isArray(payload.accounts) ? payload.accounts : [];
+            const t = payload.thresholds || {};
+            setText('schemesThresholds',
+                `Дробление — не менее ${t.structuring_min_parts} частей, каждая ниже ${formatMoney(t.structuring_threshold)}, а вместе — от ${formatMoney(t.structuring_threshold)} за ${t.structuring_window_hours} ч. ` +
+                `Сбор — ${t.fan_in_senders}+ разных отправителей на один счёт за ${t.fan_in_minutes} мин. ` +
+                `Рассылка — ${t.fan_out_recipients}+ получателей за ${t.fan_out_minutes} мин. ` +
+                `Транзит — ${Math.round(toNumber(t.pass_through_share) * 100)}%+ поступления уходит дальше за ${t.pass_through_minutes} мин. ` +
+                `Новый получатель — первый перевод от ${formatMoney(t.new_recipient_hold)} или ${formatMoney(t.new_recipient_daily)}+ новым людям за сутки. ` +
+                'Общее устройство — один браузер у нескольких счетов.');
+            setText('schemesSummary', accounts.length ? `Подозрительных счетов: ${formatCount(accounts.length)}` : 'Схем не обнаружено');
+            setText('afSchemes', formatCount(accounts.length));
+            const body = el('schemesBody');
+            body.replaceChildren();
+            if (!accounts.length) emptyRow(body, 6, 'За выбранный период схем дробления и транзита не обнаружено.');
+            accounts.forEach((account) => {
+                const row = document.createElement('tr');
+                appendCell(row, accountButton(account.public_account_id));
+                const status = makeBadge(account.status === 'ACTIVE' ? 'active' : 'blocked', account.status === 'ACTIVE' ? 'Активен' : account.blocked_by === 'antifraud' ? 'Антифрод' : 'Заблокирован');
+                appendCell(row, status);
+                appendCell(row, ruleChips(account.flags.map((flag) => flag.code)));
+                const details = document.createElement('div');
+                details.className = 'reason-text';
+                account.flags.forEach((flag) => {
+                    const line = document.createElement('div');
+                    line.textContent = `• ${flag.title}: ${flag.text}`;
+                    details.append(line);
+                });
+                appendCell(row, details);
+                appendCell(row, riskScoreBadge(account.level, account.score));
+                const action = document.createElement('button');
+                action.className = 'row-action';
+                action.type = 'button';
+                action.textContent = 'Управлять';
+                action.addEventListener('click', () => openUser(account.public_account_id));
+                appendCell(row, action);
+                body.append(row);
+            });
+
+            const chains = Array.isArray(payload.chains) ? payload.chains : [];
+            const list = el('chainList');
+            list.replaceChildren();
+            if (!chains.length) {
+                const item = document.createElement('li');
+                item.textContent = 'Транзитных цепочек не найдено.';
+                item.style.color = 'var(--muted)';
+                list.append(item);
+            }
+            chains.forEach((chain) => {
+                const item = document.createElement('li');
+                const path = document.createElement('div');
+                path.className = 'chain-path';
+                path.textContent = chain.path.join('  →  ');
+                const meta = document.createElement('small');
+                meta.textContent = `${formatMoney(chain.amounts[0])} → ${formatMoney(chain.amounts[1])} за ${chain.minutes} мин · ${formatDateTime(chain.started_at)}`;
+                item.append(path, meta);
+                list.append(item);
+            });
+        }
+
+        function renderSuspicious(payload) {
+            const items = Array.isArray(payload.items) ? payload.items : [];
+            setText('suspiciousSummary', `Записей: ${formatCount(items.length)}`);
+            const body = el('suspiciousBody');
+            body.replaceChildren();
+            if (!items.length) emptyRow(body, 7, 'Подозрительных операций за период нет.');
+            items.forEach((item) => {
+                const row = document.createElement('tr');
+                appendCell(row, formatDateTime(item.timestamp));
+                const route = document.createElement('div');
+                route.append(accountButton(item.from_account), document.createTextNode(' → '), accountButton(item.to_account));
+                appendCell(row, route);
+                appendCell(row, formatMoney(item.amount, item.currency), 'money-cell');
+                appendCell(row, makeBadge(STATUS_BADGES[item.status] || 'unknown', STATUS_LABELS[item.status] || item.status));
+                appendCell(row, riskScoreBadge(item.risk_level, item.risk_score));
+                const reasons = document.createElement('div');
+                if (item.rules.length) reasons.append(ruleChips(item.rules));
+                const text = reasonsBox(item.factors, 2);
+                text.style.marginTop = item.rules.length ? '6px' : '0';
+                reasons.append(text);
+                appendCell(row, reasons);
+                appendCell(row, item.reviewed_by
+                    ? `${item.reviewed_by}${item.failure_reason ? ` · ${item.failure_reason}` : ''}`
+                    : item.status === 'REVIEW' ? 'ждёт решения' : 'автоматически');
+                body.append(row);
+            });
+        }
+
+        async function loadAntifraud() {
+            const period = encodeURIComponent(state.afPeriod);
+            const [overview, queue, schemes, suspicious] = await Promise.all([
+                api(`/fraud/overview?period=${period}`),
+                api('/fraud/review-queue'),
+                api(`/fraud/schemes?period=${period}`),
+                api(`/fraud/suspicious?period=${period}`)
+            ]);
+            const data = overview.overview || {};
+            setText('afInReview', formatCount(data.in_review));
+            setText('afHeld', `Задержано: ${formatMoney(queue.held_amount)}`);
+            setText('afBlocked', formatCount(data.blocked));
+            setText('afRejected', `Отклонено после проверки: ${formatCount(data.rejected)}`);
+            setText('afHigh', formatCount(data.high_risk));
+            setText('afFrozen', `Заморожено антифродом: ${formatCount(data.frozen_accounts)}`);
+            renderQueue(queue);
+            renderSchemes(schemes);
+            renderSuspicious(suspicious);
+            setText('lastUpdated', `Обновлено ${new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date())}`);
+        }
+
+        function renderAnalysis(fraud, features) {
+            const box = el('analyzerResult');
+            box.replaceChildren();
+            const top = document.createElement('div');
+            top.className = 'score-row';
+            const left = document.createElement('div');
+            const score = document.createElement('div');
+            score.className = 'score-big';
+            score.append(document.createTextNode(String(fraud.score)));
+            const out = document.createElement('small');
+            out.textContent = ' / 100';
+            score.append(out);
+            const meta = document.createElement('div');
+            meta.className = 'score-meta';
+            meta.textContent = `Fraud probability: ${toNumber(fraud.percentage, toNumber(fraud.probability) * 100).toFixed(2)}% · Decision: ${fraud.decision}`;
+            left.append(score, meta);
+            top.append(left, riskScoreBadge(fraud.level, null));
+            box.append(top);
+
+            const factors = Array.isArray(fraud.factors) ? fraud.factors : [];
+            const maxImpact = Math.max(0.0001, ...factors.map((factor) => Math.abs(toNumber(factor.impact))));
+            const rows = document.createElement('div');
+            rows.className = 'factor-rows';
+            factors.forEach((factor) => {
+                const row = document.createElement('div');
+                row.className = 'factor-row';
+                const label = document.createElement('div');
+                const down = factor.direction === 'decreases_risk';
+                label.textContent = `${down ? '↓' : '↑'} ${factor.label || factor.feature}`;
+                const value = document.createElement('small');
+                value.textContent = factor.value !== null && factor.value !== undefined ? `Значение признака: ${factor.value}` : '';
+                label.append(value);
+                const bar = document.createElement('div');
+                bar.className = 'factor-bar';
+                const fill = document.createElement('span');
+                fill.className = down ? 'down' : '';
+                fill.style.width = `${(Math.abs(toNumber(factor.impact)) / maxImpact) * 100}%`;
+                bar.append(fill);
+                const impact = document.createElement('div');
+                impact.className = 'factor-impact';
+                const number = toNumber(factor.impact);
+                impact.textContent = `${number >= 0 ? '+' : ''}${number.toFixed(3)}`;
+                row.append(label, bar, impact);
+                rows.append(row);
+            });
+            const heading = document.createElement('div');
+            heading.className = 'panel-title';
+            heading.style.marginTop = '20px';
+            heading.textContent = 'Почему модель так решила';
+            const method = document.createElement('div');
+            method.className = 'field-hint';
+            method.style.marginTop = '14px';
+            const contextNote = el('anAccount').value.trim()
+                ? 'контекст — реальная история счёта'
+                : 'незаданные признаки — медианы обучающей выборки';
+            method.textContent = `Объяснение: ${fraud.explanation?.method || '—'} · ${contextNote} · модель ${fraud.model?.name || ''} ${fraud.model?.version || ''}`;
+            box.append(heading, rows, method);
+        }
+
+        function optionalNumber(id) {
+            const raw = el(id).value.trim();
+            return raw === '' ? undefined : Number(raw);
+        }
+
+        async function submitAnalyzer(event) {
+            event.preventDefault();
+            const amount = Number(el('anAmount').value);
+            if (!Number.isFinite(amount) || amount <= 0) {
+                showToast('Введите положительную сумму операции.', 'error');
+                return;
+            }
+            const payload = {
+                amount,
+                timestamp: new Date(el('anTime').value).toISOString(),
+                transaction_type: 'TRANSFER',
+                similar_amounts_24h: optionalNumber('anSimilar'),
+                forwarded_share_1h: optionalNumber('anForwarded'),
+                recipient_senders_1h: optionalNumber('anSenders'),
+                is_new_recipient: el('anNewRecipient').checked,
+                is_new_device: el('anNewDevice').checked,
+                distance_km: optionalNumber('anDistance') ?? 0,
+                failed_attempts_24h: optionalNumber('anFailed') ?? 0,
+                transactions_1h: optionalNumber('anVelocity'),
+                amount_to_avg_ratio: optionalNumber('anRatio'),
+                public_account_id: el('anAccount').value.trim() || undefined
+            };
+            const submit = el('analyzerSubmit');
+            submit.disabled = true;
+            submit.textContent = 'Модель оценивает риск…';
+            try {
+                const data = await api('/fraud/analyze', { method: 'POST', body: JSON.stringify(payload) });
+                renderAnalysis(data.fraud || {}, data.features || {});
+            } catch (error) {
+                reportError('Не удалось проанализировать операцию')(error);
+            } finally {
+                submit.disabled = false;
+                submit.textContent = 'Анализировать транзакцию';
+            }
+        }
+
+        async function submitBatch(event) {
+            event.preventDefault();
+            const file = el('batchFile').files[0];
+            if (!file) return;
+            const form = new FormData();
+            form.append('file', file);
+            const account = el('batchAccount').value.trim();
+            if (account) form.append('public_account_id', account);
+            const submit = el('batchSubmit');
+            submit.disabled = true;
+            submit.textContent = 'Проверяем…';
+            try {
+                const data = await api('/fraud/batch', { method: 'POST', body: form });
+                const summary = data.summary || {};
+                const chips = el('batchSummary');
+                chips.replaceChildren(
+                    makeBadge('unknown', `Всего: ${formatCount(summary.received)}`),
+                    makeBadge('low', `LOW: ${formatCount(summary.low)}`),
+                    makeBadge('medium', `MEDIUM: ${formatCount(summary.medium)}`),
+                    makeBadge('high', `HIGH: ${formatCount(summary.high)}`),
+                    makeBadge(summary.invalid ? 'blocked' : 'unknown', `Ошибок в строках: ${formatCount(summary.invalid)}`)
+                );
+                chips.hidden = false;
+                const body = el('batchBody');
+                body.replaceChildren();
+                batchRows = data.transactions || [];
+                batchShown = 0;
+                showMoreBatchRows(BATCH_PAGE);
+                (data.errors || []).forEach((item) => {
+                    const row = document.createElement('tr');
+                    row.className = 'batch-error';
+                    appendCell(row, '!', 'rank-cell');
+                    appendCell(row, `строка ${item.row_number}`, 'account-id');
+                    const cell = appendCell(row, item.message);
+                    cell.colSpan = 7;
+                    cell.style.color = 'var(--danger)';
+                    body.append(row);
+                });
+                el('batchTableWrap').hidden = false;
+                showToast(`Проанализировано операций: ${formatCount(summary.analyzed)}.`, 'success');
+            } catch (error) {
+                reportError('Не удалось проверить файл')(error);
+            } finally {
+                submit.disabled = false;
+                submit.textContent = 'Проверить файл';
+            }
+        }
+
+        // A 1 000-row file would render a 60 000 px page; show the riskiest first, in pages.
+        const BATCH_PAGE = 25;
+        let batchRows = [];
+        let batchShown = 0;
+
+        function showMoreBatchRows(count) {
+            const body = el('batchBody');
+            const firstError = body.querySelector('tr.batch-error');
+            batchRows.slice(batchShown, batchShown + count).forEach((item, offset) => {
+                const row = document.createElement('tr');
+                appendCell(row, String(batchShown + offset + 1), 'rank-cell');
+                appendCell(row, item.transaction_id, 'account-id');
+                appendCell(row, formatMoney(item.amount), 'money-cell');
+                appendCell(row, item.transaction_type);
+                appendCell(row, item.timestamp ? formatDateTime(item.timestamp) : '—');
+                appendCell(row, `${item.risk_score}/100`);
+                appendCell(row, riskScoreBadge(item.risk_level, null));
+                appendCell(row, item.decision);
+                appendCell(row, reasonsBox(item.fraud?.factors, 3));
+                body.insertBefore(row, firstError);
+            });
+            batchShown = Math.min(batchRows.length, batchShown + count);
+            const rest = batchRows.length - batchShown;
+            el('batchShown').textContent = `Показано ${formatCount(batchShown)} из ${formatCount(batchRows.length)} · по убыванию Risk Score`;
+            el('batchMoreButton').textContent = `Показать ещё ${Math.min(BATCH_PAGE, rest)}`;
+            el('batchMoreButton').hidden = rest <= 0;
+            el('batchAllButton').hidden = rest <= BATCH_PAGE;
+            el('batchMore').hidden = batchRows.length <= BATCH_PAGE;
+        }
+
+        async function loadMetrics() {
+            const data = await api('/model/metrics');
+            const experiment = data.experiment || {};
+            const best = experiment.best_model_selection?.best_model;
+            const body = el('metricsBody');
+            body.replaceChildren();
+            const models = Object.entries(experiment.models || {});
+            if (!models.length) emptyRow(body, 7, experiment.message || 'Эксперимент ещё не запускался.');
+            const fmt = (value) => value === undefined || value === null ? '—' : toNumber(value).toFixed(3);
+            models.forEach(([name, result]) => {
+                const test = result.test || {};
+                const row = document.createElement('tr');
+                if (name === best) row.className = 'best-row';
+                appendCell(row, `${MODEL_NAMES[name] || name}${name === best ? ' ★' : ''}`);
+                appendCell(row, fmt(test.precision_fraud));
+                appendCell(row, fmt(test.recall_fraud));
+                appendCell(row, fmt(test.f1_fraud));
+                appendCell(row, fmt(test.roc_auc));
+                appendCell(row, fmt(test.pr_auc_average_precision));
+                appendCell(row, `${formatCount(test.false_positive)} / ${formatCount(test.false_negative)}`).title = `TN ${formatCount(test.true_negative)} · FP ${formatCount(test.false_positive)} · FN ${formatCount(test.false_negative)} · TP ${formatCount(test.true_positive)}`;
+                body.append(row);
+            });
+
+            const dataset = data.dataset || {};
+            const classes = dataset.class_distribution_after_deduplication || {};
+            if (classes.fraud) {
+                setText('datasetNote', `ULB Credit Card Fraud · ${formatCount(dataset.rows_after_full_deduplication)} операций · мошеннических ${formatCount(classes.fraud)} (${toNumber(classes.fraud_percent).toFixed(3)}%) · метрики на test`);
+            }
+            const bestTest = experiment.models?.[best]?.test;
+            if (bestTest) {
+                const fraudTotal = toNumber(bestTest.true_positive) + toNumber(bestTest.false_negative);
+                const normalTotal = toNumber(bestTest.true_negative) + toNumber(bestTest.false_positive);
+                setText('researchNote',
+                    `Вывод эксперимента: лучший баланс между обнаружением и ложными срабатываниями даёт ${MODEL_NAMES[best] || best} ` +
+                    `(F1 класса Fraud ${fmt(bestTest.f1_fraud)}, выбор по validation). На тестовой выборке модель нашла ` +
+                    `${formatCount(bestTest.true_positive)} из ${formatCount(fraudTotal)} мошеннических операций (Recall ${fmt(bestTest.recall_fraud)}) ` +
+                    `и дала ${formatCount(bestTest.false_positive)} ${pluralAlarms(bestTest.false_positive)} на ${formatCount(normalTotal)} нормальных (Precision ${fmt(bestTest.precision_fraud)}). ` +
+                    'Accuracy при дисбалансе классов не показательна, поэтому сравнение идёт по Precision/Recall/F1 и PR-AUC. ' +
+                    'SHAP раскладывает каждое решение на вклад признаков — специалист видит причину, а не только «чёрный ящик».');
+            }
+
+            const system = data.system_evaluation;
+            if (system && system.batch_1000) {
+                const batch = system.batch_1000;
+                const high = batch.high || {};
+                const stopped = (scenario) => (scenario.steps || []).some((step) => step.status !== 'COMPLETED');
+                const schemes = Object.entries(system.lab_scenarios || {}).filter(([id]) => id !== 'normal').map(([, s]) => s);
+                const control = system.lab_scenarios?.normal;
+                const ulbHigh = system.ulb_risk_bands?.flagged?.high;
+                const tile = (value, text) => {
+                    const box = document.createElement('div');
+                    box.className = 'system-tile';
+                    const strong = document.createElement('strong');
+                    strong.textContent = value;
+                    const span = document.createElement('span');
+                    span.textContent = text;
+                    box.append(strong, span);
+                    return box;
+                };
+                const top20 = Math.round(toNumber(batch.precision_at_top?.['20']) * 20);
+                const tiles = [
+                    tile(`${top20} из 20`, `верхних строк пакета из ${formatCount(batch.summary?.analyzed)} новых операций — мошенничество`),
+                    tile(`${formatCount(high.true_positive)} из ${formatCount(high.flagged)}`, 'решений HIGH в пакете верны'),
+                    tile(`${schemes.filter(stopped).length} из ${schemes.length}`,
+                        control && stopped(control) ? 'схем лаборатории перехвачено, но контрольный клиент получил тревогу'
+                            : 'схем лаборатории перехвачено, контрольный клиент прошёл без тревог'),
+                ];
+                if (ulbHigh) tiles.push(tile(`${ulbHigh.true_positive} из ${ulbHigh.flagged}`, 'решений HIGH верны на test ULB'));
+                el('systemTiles').replaceChildren(...tiles);
+                el('systemCheckBody').hidden = false;
+            }
+
+            const behavior = data.behavior_model || {};
+            setText('behaviorNote', `Рабочая модель: ${behavior.selected_model || '—'} (${behavior.version || '—'}) · объяснения: ${behavior.explanation_method || '—'}`);
+            const list = el('importanceList');
+            list.replaceChildren();
+            const importance = (data.behavior_importance || []).slice(0, 10);
+            const max = Math.max(0.0001, ...importance.map((item) => toNumber(item.importance)));
+            importance.forEach((item) => {
+                const row = document.createElement('div');
+                row.className = 'importance-row';
+                const label = document.createElement('span');
+                label.textContent = item.label;
+                const bar = document.createElement('div');
+                bar.className = 'factor-bar';
+                const fill = document.createElement('span');
+                fill.style.width = `${(toNumber(item.importance) / max) * 100}%`;
+                bar.append(fill);
+                const value = document.createElement('span');
+                value.className = 'factor-impact';
+                value.textContent = `${(toNumber(item.importance) * 100).toFixed(1)}%`;
+                row.append(label, bar, value);
+                list.append(row);
+            });
+            const comparison = behavior.comparison || {};
+            const qualityBody = el('behaviorQualityBody');
+            qualityBody.replaceChildren();
+            Object.entries(comparison).forEach(([name, metrics]) => {
+                const row = document.createElement('tr');
+                if (name === behavior.selected_model) row.className = 'best-row';
+                appendCell(row, `${name}${name === behavior.selected_model ? ' ★' : ''}`);
+                appendCell(row, fmt(metrics.precision_fraud));
+                appendCell(row, fmt(metrics.recall_fraud));
+                appendCell(row, fmt(metrics.f1_fraud));
+                appendCell(row, fmt(metrics.pr_auc));
+                qualityBody.append(row);
+            });
+            const training = behavior.training || {};
+            setText('behaviorQualityNote', `Порог проверки — Risk Score 31+ · ${formatCount(training.rows)} операций, мошенничество ${(toNumber(training.fraud_rate) * 100).toFixed(1)}% · ложные тревоги на честных клиентах: ${(toNumber(behavior.false_alarm_rate) * 100).toFixed(2)}%`);
+            const SCHEME_TITLES = {
+                account_takeover: 'Взлом аккаунта', social_engineering: '«Безопасный счёт»',
+                structuring: 'Дробление', mule_transit: 'Транзит через дропа',
+                collector_payment: 'Оплата сборщику', velocity: 'Серия мелких переводов'
+            };
+            const schemes = el('schemeRecall');
+            schemes.replaceChildren();
+            Object.entries(behavior.recall_by_scheme || {}).forEach(([scheme, recall]) => {
+                const row = document.createElement('div');
+                row.className = 'importance-row';
+                const label = document.createElement('span');
+                label.textContent = `Находит: ${SCHEME_TITLES[scheme] || scheme}`;
+                const bar = document.createElement('div');
+                bar.className = 'factor-bar';
+                const fill = document.createElement('span');
+                fill.style.cssText = `width:${toNumber(recall) * 100}%;background:#2bb66b`;
+                bar.append(fill);
+                const value = document.createElement('span');
+                value.className = 'factor-impact';
+                value.textContent = `${(toNumber(recall) * 100).toFixed(0)}%`;
+                row.append(label, bar, value);
+                schemes.append(row);
+            });
+            state.metricsLoaded = true;
+        }
+
+        // ================= Тест-лаборатория =================
+        STATUS_LABELS.ERROR = 'Ошибка';
+        STATUS_BADGES.ERROR = 'unknown';
+
+        function formatOffset(seconds) {
+            const hours = toNumber(seconds) / 3600;
+            if (Math.abs(hours) < 0.01) return 'нет';
+            const days = Math.floor(hours / 24);
+            const rest = Math.round((hours - days * 24) * 10) / 10;
+            return `+${days ? `${days} д ` : ''}${rest ? `${rest} ч` : ''}`.trim();
+        }
+
+        function renderClock(clockState) {
+            state.clock = clockState;
+            const chip = el('clockChip');
+            chip.hidden = !clockState.is_shifted;
+            chip.textContent = `Тестовое время: ${clockState.local_label}`;
+            setText('clockTime', clockState.local_label);
+            setText('clockMeta', `Реальное время: ${formatDateTime(clockState.real_time)} · сдвиг: ${formatOffset(clockState.offset_seconds)} · часовой пояс ${clockState.timezone}`);
+            const badge = makeBadge(clockState.is_shifted ? 'review' : 'active', clockState.is_shifted ? 'Тестовое время' : 'Реальное время');
+            badge.id = 'clockBadge';
+            el('clockBadge').replaceWith(badge);
+        }
+
+        async function loadClock() {
+            const payload = await api('/lab/clock');
+            state.labEnabled = payload.lab_enabled !== false;
+            el('labNav').hidden = !state.labEnabled;
+            el('labNavLabel').hidden = !state.labEnabled;
+            el('dialogLabSection').hidden = !state.labEnabled;
+            renderClock(payload.clock || {});
+        }
+
+        async function moveClock(action, button) {
+            let payload;
+            let label;
+            if (action === 'reset') {
+                if (!window.confirm('Вернуть реальное время? Операции, сделанные в «будущем», останутся в журнале со своими датами.')) return;
+                payload = { action: 'reset' };
+                label = 'Возвращено реальное время';
+            } else if (action === 'next_day') {
+                payload = { action: 'next_day' };
+                label = 'Начался следующий день';
+            } else {
+                payload = { action: 'advance', hours: Number(action) };
+                label = `Время сдвинуто на ${formatOffset(Number(action) * 3600)}`;
+            }
+            button.disabled = true;
+            try {
+                const data = await api('/lab/clock', { method: 'POST', body: JSON.stringify(payload) });
+                renderClock(data.clock);
+                showToast(`${label}: ${data.clock.local_label}.`, 'success');
+            } catch (error) {
+                reportError('Не удалось изменить время')(error);
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function loadLab() {
+            const tasks = [loadClock(), loadUsers({ loading: false })];
+            if (!state.scenariosLoaded) tasks.push(loadScenarios());
+            await Promise.all(tasks);
+            const list = el('labAccounts');
+            list.replaceChildren(...state.users.map((user) => {
+                const option = document.createElement('option');
+                option.value = user.publicId;
+                option.label = `${formatMoney(user.balance)} · ${user.isActive ? 'активен' : 'заблокирован'}`;
+                return option;
+            }));
+        }
+
+        async function loadScenarios() {
+            const payload = await api('/lab/scenarios');
+            const list = el('scenarioList');
+            list.replaceChildren();
+            (payload.scenarios || []).forEach((scenario) => {
+                const card = document.createElement('div');
+                card.className = 'scenario-card';
+                const copy = document.createElement('div');
+                const title = document.createElement('strong');
+                title.textContent = scenario.title;
+                const description = document.createElement('p');
+                description.textContent = scenario.description;
+                const expected = document.createElement('p');
+                expected.className = 'expected';
+                expected.textContent = `Ожидается: ${scenario.expected}`;
+                copy.append(title, description, expected);
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'primary-button';
+                button.textContent = 'Запустить';
+                button.addEventListener('click', () => runScenario(scenario, button));
+                card.append(copy, button);
+                list.append(card);
+            });
+            state.scenariosLoaded = true;
+        }
+
+        function prependRun(run) {
+            const log = el('labLog');
+            if (log.querySelector('.result-empty')) log.replaceChildren();
+            const card = document.createElement('div');
+            card.className = 'run-card';
+            const head = document.createElement('div');
+            head.className = 'run-head';
+            const title = document.createElement('strong');
+            title.textContent = run.title;
+            const time = document.createElement('small');
+            time.textContent = `время банка: ${formatDateTime(run.bank_time)}`;
+            head.append(title, time);
+            card.append(head);
+            if (run.expected) {
+                const expected = document.createElement('div');
+                expected.className = 'run-expected';
+                expected.textContent = `Ожидалось: ${run.expected}`;
+                card.append(expected);
+            }
+            if (run.accounts && run.accounts.length) {
+                const accounts = document.createElement('div');
+                accounts.className = 'run-accounts';
+                run.accounts.forEach((account) => {
+                    const item = document.createElement('span');
+                    item.append(document.createTextNode(`${account.role}: `), accountButton(account.public_account_id));
+                    accounts.append(item);
+                });
+                card.append(accounts);
+            }
+            const wrap = document.createElement('div');
+            wrap.className = 'table-wrap';
+            const table = document.createElement('table');
+            table.className = 'compact-table';
+            table.innerHTML = '<thead><tr><th>#</th><th>Откуда → куда</th><th>Сумма</th><th>Статус</th><th>Риск</th><th>Сработало</th><th>Что произошло</th></tr></thead>';
+            const body = document.createElement('tbody');
+            run.steps.forEach((step, index) => {
+                const row = document.createElement('tr');
+                appendCell(row, String(index + 1));
+                const route = document.createElement('div');
+                route.append(accountButton(step.from_account), document.createTextNode(' → '), accountButton(step.to_account));
+                appendCell(row, route);
+                appendCell(row, formatMoney(step.amount), 'money-cell');
+                const status = makeBadge(STATUS_BADGES[step.status] || 'unknown', STATUS_LABELS[step.status] || step.status);
+                const statusBox = document.createElement('div');
+                statusBox.append(status);
+                if (step.account_blocked) {
+                    const frozen = makeBadge('blocked', 'Счёт заморожен');
+                    frozen.style.marginTop = '5px';
+                    statusBox.append(document.createElement('br'), frozen);
+                }
+                appendCell(row, statusBox);
+                appendCell(row, step.status === 'ERROR' ? '—' : riskScoreBadge(step.risk_level, step.risk_score));
+                appendCell(row, step.rules.length ? ruleChips(step.rules) : '—');
+                const what = document.createElement('div');
+                what.className = 'reason-text';
+                const note = document.createElement('div');
+                note.style.color = 'var(--text)';
+                note.textContent = step.note;
+                what.append(note);
+                (step.error ? [step.error] : step.reasons).forEach((reason) => {
+                    const line = document.createElement('div');
+                    line.textContent = `• ${reason}`;
+                    what.append(line);
+                });
+                appendCell(row, what);
+                body.append(row);
+            });
+            table.append(body);
+            wrap.append(table);
+            card.append(wrap);
+            log.prepend(card);
+        }
+
+        async function runScenario(scenario, button) {
+            button.disabled = true;
+            button.textContent = 'Выполняется…';
+            try {
+                const data = await api(`/lab/scenarios/${encodeURIComponent(scenario.id)}`, { method: 'POST' });
+                prependRun(data.run);
+                const last = data.run.steps[data.run.steps.length - 1] || {};
+                showToast(`${scenario.title}: последний шаг — ${STATUS_LABELS[last.status] || last.status}.`, 'success');
+                el('labLogPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                await Promise.allSettled([loadReviewCount(), loadUsers({ loading: false })]);
+            } catch (error) {
+                reportError('Сценарий не выполнен')(error);
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Запустить';
+            }
+        }
+
+        async function submitLabTransfer(event) {
+            event.preventDefault();
+            const submit = el('labTransferSubmit');
+            submit.disabled = true;
+            try {
+                const data = await api('/lab/transfer', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        from_account: el('labFrom').value.trim(),
+                        to_account: el('labTo').value.trim(),
+                        amount: Number(el('labAmount').value),
+                        transaction_type: 'TRANSFER',
+                        device_id: el('labDevice').value.trim(),
+                        distance_km: Number(el('labDistance').value) || 0
+                    })
+                });
+                const step = data.step;
+                const box = document.createElement('div');
+                box.className = 'lab-result';
+                const head = document.createElement('div');
+                head.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center';
+                head.append(makeBadge(STATUS_BADGES[step.status] || 'unknown', STATUS_LABELS[step.status] || step.status));
+                if (step.status !== 'ERROR') head.append(riskScoreBadge(step.risk_level, step.risk_score));
+                if (step.account_blocked) head.append(makeBadge('blocked', 'Счёт заморожен'));
+                box.append(head);
+                if (step.rules.length) box.append(ruleChips(step.rules));
+                box.append(step.error ? Object.assign(document.createElement('div'), { textContent: step.error }) : reasonsBox(step.fraud?.factors, 4));
+                if (step.sender_balance !== undefined) {
+                    const balance = document.createElement('div');
+                    balance.className = 'field-hint';
+                    balance.style.marginTop = '8px';
+                    balance.textContent = `Баланс отправителя после операции: ${formatMoney(step.sender_balance)}`;
+                    box.append(balance);
+                }
+                el('labTransferResult').replaceChildren(box);
+                prependRun({ title: 'Перевод от имени клиента', bank_time: step.timestamp || state.clock?.bank_time, steps: [step] });
+                await Promise.allSettled([loadReviewCount(), loadUsers({ loading: false })]);
+            } catch (error) {
+                reportError('Перевод не выполнен')(error);
+            } finally {
+                submit.disabled = false;
+            }
+        }
+
+        async function wipeClients() {
+            if (!window.confirm('Удалить ВСЕХ клиентов (включая demo и aidana), их историю и очередь проверки? Деньги вернутся в казну. Отменить нельзя.')) return;
+            if (window.prompt('Для подтверждения введите DELETE') !== 'DELETE') {
+                showToast('Удаление отменено.', 'info');
+                return;
+            }
+            const button = el('wipeClientsButton');
+            button.disabled = true;
+            try {
+                const data = await api('/lab/wipe-clients', { method: 'POST', body: JSON.stringify({ confirm: 'DELETE' }) });
+                showToast(`Удалено клиентов: ${formatCount(data.result.clients_deleted)}, операций: ${formatCount(data.result.transactions_deleted)}.`, 'success');
+                el('labLog').innerHTML = '<div class="result-empty">Банк очищен. Запустите сценарий или зарегистрируйте клиентов на сайте.</div>';
+                await Promise.allSettled([loadLab(), loadReviewCount()]);
+            } catch (error) {
+                reportError('Не удалось удалить клиентов')(error);
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function downloadLabels() {
+            const button = el('labelsButton');
+            button.disabled = true;
+            try {
+                const response = await fetch(`${API_ROOT}/fraud/labels.csv`, {
+                    headers: { Authorization: `Bearer ${state.token}` }, cache: 'no-store'
+                });
+                if (!response.ok) throw new Error(`Ошибка сервера (${response.status})`);
+                const count = toNumber(response.headers.get('X-Label-Count'));
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(await response.blob());
+                link.download = 'rbt_review_labels.csv';
+                link.click();
+                URL.revokeObjectURL(link.href);
+                showToast(count ? `Выгружено решений: ${formatCount(count)}.` : 'Пока нет решений по проверке — файл содержит только заголовок.', 'success');
+            } catch (error) {
+                showToast(error.message || 'Не удалось скачать разметку', 'error');
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function submitLogin(event) {
+            event.preventDefault();
+            loginError.textContent = '';
+            loginSubmit.disabled = true;
+            loginSubmit.textContent = 'Проверяем доступ…';
+            try {
+                const payload = await api('/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ username: el('username').value.trim(), password: el('password').value })
+                });
+                const token = String(firstDefined(payload.token, payload.access_token, ''));
+                if (!token) throw new Error('Сервер не вернул токен доступа.');
+                state.token = token;
+                state.admin = firstDefined(payload.admin, payload.user, { username: el('username').value.trim() });
+                sessionStorage.setItem(TOKEN_KEY, token);
+                showDashboard(state.admin);
+                await refreshAll();
+            } catch (error) {
+                if (error.status !== 401) loginError.textContent = error.network ? 'Админ-сервис недоступен. Запустите сервер на порту 8001.' : error.message;
+                else loginError.textContent = 'Неверный логин или пароль.';
+            } finally {
+                loginSubmit.disabled = false;
+                loginSubmit.textContent = 'Войти в RBT Control';
+            }
+        }
+
+        async function restoreSession() {
+            if (!state.token) {
+                showLogin();
+                return;
+            }
+            try {
+                const payload = await api('/auth/me');
+                state.admin = firstDefined(payload.admin, payload.user, payload);
+                showDashboard(state.admin);
+                await refreshAll();
+            } catch (error) {
+                if (error.network) {
+                    showLogin();
+                    loginError.textContent = 'Админ-сервис недоступен. После запуска нажмите «Повторить».';
+                }
+            }
+        }
+
+        loginForm.addEventListener('submit', submitLogin);
+        el('passwordToggle').addEventListener('click', () => {
+            const password = el('password');
+            const reveal = password.type === 'password';
+            password.type = reveal ? 'text' : 'password';
+            el('passwordToggle').setAttribute('aria-label', reveal ? 'Скрыть пароль' : 'Показать пароль');
+        });
+        el('logoutButton').addEventListener('click', () => { clearSession(); showLogin(); });
+        el('refreshButton').addEventListener('click', () => refreshAll());
+        el('offlineRetry').addEventListener('click', () => state.token ? refreshAll() : restoreSession());
+        el('periodSelect').addEventListener('change', (event) => {
+            state.period = event.target.value;
+            refreshAll();
+        });
+        el('userSearch').addEventListener('input', (event) => {
+            state.query = event.target.value.trim();
+            window.clearTimeout(state.searchTimer);
+            state.searchTimer = window.setTimeout(() => loadUsers(), 320);
+        });
+        el('dialogClose').addEventListener('click', () => userDialog.close());
+        userDialog.addEventListener('click', (event) => {
+            if (event.target === userDialog) userDialog.close();
+        });
+        el('limitForm').addEventListener('submit', saveLimit);
+        el('grantForm').addEventListener('submit', submitGrant);
+        el('supplyForm').addEventListener('submit', submitSupply);
+        document.querySelectorAll('.nav-item[data-view]').forEach((button) => {
+            button.addEventListener('click', () => {
+                showView(button.dataset.view, button);
+                if (button.dataset.target) el(button.dataset.target).scrollIntoView({ behavior: 'smooth', block: 'start' });
+                else window.scrollTo({ top: 0, behavior: 'smooth' });
+                el('sidebar').classList.remove('open');
+            });
+        });
+        el('afPeriodSelect').addEventListener('change', (event) => {
+            state.afPeriod = event.target.value;
+            loadAntifraud().catch(reportError('Не удалось обновить антифрод-данные'));
+        });
+        el('analyzerForm').addEventListener('submit', submitAnalyzer);
+        el('batchForm').addEventListener('submit', submitBatch);
+        el('batchMoreButton').addEventListener('click', () => showMoreBatchRows(BATCH_PAGE));
+        el('batchAllButton').addEventListener('click', () => showMoreBatchRows(batchRows.length));
+        el('labelsButton').addEventListener('click', downloadLabels);
+        document.querySelectorAll('[data-clock]').forEach((button) => {
+            button.addEventListener('click', () => moveClock(button.dataset.clock, button));
+        });
+        el('labTransferForm').addEventListener('submit', submitLabTransfer);
+        el('wipeClientsButton').addEventListener('click', wipeClients);
+        el('labToAntifraud').addEventListener('click', () => showView('antifraud'));
+        el('clockChip').addEventListener('click', () => showView('lab'));
+        el('dialogLabButton').addEventListener('click', () => {
+            const publicId = el('dialogPublicId').textContent.trim();
+            userDialog.close();
+            showView('lab');
+            el('labFrom').value = publicId;
+            el('labTo').focus();
+        });
+        el('sampleLink').href = `${API_ROOT}/fraud/sample.csv`;
+        const defaultTime = new Date();
+        defaultTime.setMinutes(defaultTime.getMinutes() - defaultTime.getTimezoneOffset());
+        el('anTime').value = defaultTime.toISOString().slice(0, 16);
+        el('statusButton').addEventListener('click', toggleStatus);
+        el('mobileMenu').addEventListener('click', () => el('sidebar').classList.toggle('open'));
+        document.addEventListener('click', (event) => {
+            if (window.innerWidth <= 820 && !el('sidebar').contains(event.target) && !el('mobileMenu').contains(event.target)) el('sidebar').classList.remove('open');
+        });
+
+        restoreSession();
+    </script>
+</body>
+</html>

@@ -13,22 +13,22 @@
 Установите зависимости из `ml/test/requirements.txt` и положите исходный `creditcard.csv` в один из указанных путей. Затем:
 
 ```powershell
-python ml/src/generate_scenarios.py
+python ml/ml/src/generate_scenarios.py
 python ml/test/src/train.py
-python ml/src/test_scenarios.py --scenario 1
-python ml/src/test_scenarios.py --scenario 2
-python ml/src/test_scenarios.py --scenario 3
-python ml/src/test_scenarios.py --all
-python -m unittest discover -s ml/tests -v
+python ml/ml/src/test_scenarios.py --scenario 1
+python ml/ml/src/test_scenarios.py --scenario 2
+python ml/ml/src/test_scenarios.py --scenario 3
+python ml/ml/src/test_scenarios.py --all
+python -m unittest discover -s ml/ml/tests -v
 python -m unittest discover -s ml/test/tests -v
 ```
 
 Если CSV находится в другом месте, используйте `--source 'C:\путь\creditcard.csv'` у генератора и `train.py`. У старого `predict.py` также есть необязательный `--source`; старые вызовы без него работают как прежде, когда CSV лежит в `ml/test/data/raw/`.
 
-`test_scenarios.py` сначала ищет совместимую модель в `ml/test/models/`, затем в `base/models/`. Если модели нет, выводит `model_probability=N/A` и считает поведенческий риск. Сохранённая модель из `base/models/` может быть несовместима с текущей версией scikit-learn; тогда обучите модель локально через `ml/test/src/train.py`. Модельные файлы не добавляются в Git.
+`test_scenarios.py` берёт модель из `ml/test/models/` (туда сохраняет `ml/test/src/train.py`). Если модели нет, выводит `model_probability=N/A` и считает только поведенческий риск; обучите модель командой `python ml/test/src/train.py --source base/creditcard.csv`. Модельные файлы не добавляются в Git.
 
 ## Интерпретация
 
-Для каждой строки показаны ground truth, `model_probability`, `behavior_risk`, `final_risk_score` и решение. Поведенческий анализатор считает скорость, сумму за 5/30 минут, повторение получателя, отклонение от среднего клиента и время с последнего перевода. Финальный балл складывает `existing_model_risk` (не более 20), `behavior_risk`, `velocity_risk` и `recipient_concentration_risk`. `LOW` = 0–24, `MEDIUM` = 25–69, `HIGH` = 70–100. `REVIEW REQUIRED` и `SUSPICIOUS - REVIEW` требуют проверки и не означают доказанное мошенничество. Сценарий 2 измеряет ложные `HIGH` по законным операциям.
+Для каждой строки показаны ground truth, `model_probability`, `behavior_risk`, `final_risk_score` и решение. Поведенческий анализатор считает скорость, сумму за 5/30 минут, повторение получателя, отклонение от среднего клиента и время с последнего перевода. Финальный балл складывает `existing_model_risk` (не более 20), `behavior_risk`, `velocity_risk` и `recipient_concentration_risk`. `LOW` = 0–30, `MEDIUM` = 31–70, `HIGH` = 71–100. `REVIEW REQUIRED` и `SUSPICIOUS - REVIEW` требуют проверки и не означают доказанное мошенничество. Сценарий 2 измеряет ложные `HIGH` по законным операциям.
 
 Старая модель оценивает отдельные строки и обучена на анонимном датасете кредитных карт, а не на переводах. По `Time`, `Amount`, `V1`–`V28` нельзя восстановить нового получателя, устройство, скорость или связи счетов. Для реальной интеграции нужны схема и реальные (обезличенные) исторические переводы, корректная разметка и отдельная проверка качества, особенно калибровки вероятности.

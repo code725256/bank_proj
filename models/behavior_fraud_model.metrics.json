@@ -1,0 +1,249 @@
+{
+  "selected_model": "Histogram Gradient Boosting",
+  "metrics": {
+    "Logistic Regression": {
+      "threshold": 0.31,
+      "precision_fraud": 0.8034188034188035,
+      "recall_fraud": 0.6610407876230661,
+      "f1_fraud": 0.7253086419753086,
+      "roc_auc": 0.9260179795204976,
+      "pr_auc": 0.7608011520197456,
+      "confusion_matrix": [
+        [
+          15174,
+          115
+        ],
+        [
+          241,
+          470
+        ]
+      ],
+      "high_risk": {
+        "threshold": 0.71,
+        "precision_fraud": 0.9285714285714286,
+        "recall_fraud": 0.4936708860759494
+      }
+    },
+    "Random Forest": {
+      "threshold": 0.31,
+      "precision_fraud": 0.8990384615384616,
+      "recall_fraud": 0.7890295358649789,
+      "f1_fraud": 0.8404494382022472,
+      "roc_auc": 0.9427608019848986,
+      "pr_auc": 0.8537060898993579,
+      "confusion_matrix": [
+        [
+          15226,
+          63
+        ],
+        [
+          150,
+          561
+        ]
+      ],
+      "high_risk": {
+        "threshold": 0.71,
+        "precision_fraud": 0.976,
+        "recall_fraud": 0.6863572433192686
+      }
+    },
+    "Histogram Gradient Boosting": {
+      "threshold": 0.31,
+      "precision_fraud": 0.9211822660098522,
+      "recall_fraud": 0.7890295358649789,
+      "f1_fraud": 0.85,
+      "roc_auc": 0.9377771669491288,
+      "pr_auc": 0.855230812073817,
+      "confusion_matrix": [
+        [
+          15241,
+          48
+        ],
+        [
+          150,
+          561
+        ]
+      ],
+      "high_risk": {
+        "threshold": 0.71,
+        "precision_fraud": 0.9866666666666667,
+        "recall_fraud": 0.7285513361462729
+      }
+    }
+  },
+  "validation": {
+    "Logistic Regression": {
+      "threshold": 0.31,
+      "precision_fraud": 0.8132045088566827,
+      "recall_fraud": 0.7092696629213483,
+      "f1_fraud": 0.7576894223555889,
+      "roc_auc": 0.9275054717219645,
+      "pr_auc": 0.7929185825061111,
+      "confusion_matrix": [
+        [
+          15172,
+          116
+        ],
+        [
+          207,
+          505
+        ]
+      ],
+      "high_risk": {
+        "threshold": 0.71,
+        "precision_fraud": 0.9502487562189055,
+        "recall_fraud": 0.5365168539325843
+      }
+    },
+    "Random Forest": {
+      "threshold": 0.31,
+      "precision_fraud": 0.912,
+      "recall_fraud": 0.800561797752809,
+      "f1_fraud": 0.8526551982049364,
+      "roc_auc": 0.9340384652132245,
+      "pr_auc": 0.8655465976016894,
+      "confusion_matrix": [
+        [
+          15233,
+          55
+        ],
+        [
+          142,
+          570
+        ]
+      ],
+      "high_risk": {
+        "threshold": 0.71,
+        "precision_fraud": 0.9920318725099602,
+        "recall_fraud": 0.699438202247191
+      }
+    },
+    "Histogram Gradient Boosting": {
+      "threshold": 0.31,
+      "precision_fraud": 0.9228295819935691,
+      "recall_fraud": 0.8061797752808989,
+      "f1_fraud": 0.8605697151424287,
+      "roc_auc": 0.9417557429194668,
+      "pr_auc": 0.8712893030699392,
+      "confusion_matrix": [
+        [
+          15240,
+          48
+        ],
+        [
+          138,
+          574
+        ]
+      ],
+      "high_risk": {
+        "threshold": 0.71,
+        "precision_fraud": 0.9907063197026023,
+        "recall_fraud": 0.7485955056179775
+      }
+    }
+  },
+  "recall_by_scheme": {
+    "account_takeover": 0.9128,
+    "social_engineering": 0.7554,
+    "structuring": 0.9293,
+    "mule_transit": 0.9434,
+    "collector_payment": 0.8052,
+    "velocity": 1.0
+  },
+  "false_alarm_rate": 0.00299,
+  "rounding_flip_rate": 0.0,
+  "importance": [
+    {
+      "feature": "new_recipient_amount_24h",
+      "importance": 0.123766
+    },
+    {
+      "feature": "is_new_recipient",
+      "importance": 0.121844
+    },
+    {
+      "feature": "amount_to_avg_ratio",
+      "importance": 0.114327
+    },
+    {
+      "feature": "amount_to_balance",
+      "importance": 0.083089
+    },
+    {
+      "feature": "account_age_days",
+      "importance": 0.077716
+    },
+    {
+      "feature": "amount",
+      "importance": 0.074197
+    },
+    {
+      "feature": "distance_km",
+      "importance": 0.054306
+    },
+    {
+      "feature": "recipient_transactions_30d",
+      "importance": 0.047632
+    },
+    {
+      "feature": "recipient_senders_1h",
+      "importance": 0.042373
+    },
+    {
+      "feature": "similar_amounts_24h",
+      "importance": 0.038787
+    },
+    {
+      "feature": "daily_amount_before",
+      "importance": 0.035701
+    },
+    {
+      "feature": "is_new_device",
+      "importance": 0.032376
+    },
+    {
+      "feature": "transactions_24h",
+      "importance": 0.030477
+    },
+    {
+      "feature": "hour",
+      "importance": 0.030338
+    },
+    {
+      "feature": "forwarded_share_1h",
+      "importance": 0.029765
+    },
+    {
+      "feature": "transactions_1h",
+      "importance": 0.02718
+    },
+    {
+      "feature": "failed_attempts_24h",
+      "importance": 0.026959
+    },
+    {
+      "feature": "is_weekend",
+      "importance": 0.009167
+    }
+  ],
+  "training": {
+    "rows": 80000,
+    "fraud": 3558,
+    "fraud_rate": 0.044475,
+    "split": "60/20/20 train/validation/test, selection on validation",
+    "schemes": {
+      "account_takeover": 0.28,
+      "social_engineering": 0.24,
+      "structuring": 0.16,
+      "mule_transit": 0.14,
+      "collector_payment": 0.11,
+      "velocity": 0.07
+    },
+    "label_noise": 0.005,
+    "random_state": 42,
+    "generated_at": "2026-10-24T21:14:16.405857+00:00",
+    "source": "deterministic synthetic behaviour simulator v3 (6 fraud schemes)",
+    "production_ready": false
+  },
+  "version": "behavior-v3"
+}

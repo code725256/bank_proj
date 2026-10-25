@@ -1,1 +1,8 @@
 base/creditcard.csv
+.venv/
+__pycache__/
+.pytest_cache/
+data/*.db
+data/*.db-*
+models/*.joblib
+reports/*.png

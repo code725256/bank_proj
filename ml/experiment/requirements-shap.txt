@@ -1,0 +1,4 @@
+-r requirements.txt
+# Same range as the server (requirements.txt); reports were produced with shap 0.51.0.
+shap>=0.48,<1
+matplotlib>=3.9,<4
